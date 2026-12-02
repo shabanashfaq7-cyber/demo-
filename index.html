@@ -3,11 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JLT Artisan Grill & Cafe | Smart Digital Menu & POS</title>
+<title>JLT Artisan Grill | Direct Online Ordering & POS</title>
 <style>
   :root {
     --primary: #10b981;
-    --primary-dark: #059669;
     --bg: #0b1120;
     --card: #162032;
     --text: #f8fafc;
@@ -23,51 +22,52 @@
   /* Header */
   header {
     background: linear-gradient(135deg, #064e3b 0%, #0b1120 100%);
-    padding: 20px 16px;
-    border-bottom: 1px solid var(--border);
+    padding: 18px 16px; border-bottom: 1px solid var(--border);
   }
-  .top-bar { max-width: 840px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
-  .brand h1 { font-size: 21px; font-weight: 800; user-select: none; cursor: pointer; }
-  .brand p { font-size: 12px; color: #a7f3d0; margin-top: 3px; }
+  .top-bar { max-width: 880px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .brand h1 { font-size: 20px; font-weight: 800; user-select: none; cursor: pointer; }
+  .brand p { font-size: 12px; color: #a7f3d0; margin-top: 2px; }
+  .header-right { display: flex; align-items: center; gap: 8px; }
+  .account-btn {
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+    color: #fff; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
   .status-pill {
-    padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 700;
+    padding: 5px 10px; border-radius: 20px; font-size: 11px; font-weight: 700;
     background: rgba(16,185,129,0.2); border: 1px solid var(--primary); color: #34d399;
   }
-  .status-pill.closed {
-    background: rgba(239,68,68,0.2); border-color: var(--danger); color: #fca5a5;
+
+  /* Live Customer Order Tracker Banner */
+  #liveTrackerBanner {
+    display: none; max-width: 880px; margin: 14px auto 0; padding: 14px 16px;
+    background: linear-gradient(90deg, #1e3a8a, #1e293b); border: 1px solid #3b82f6;
+    border-radius: 12px; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
   }
-  .info-strip {
-    max-width: 840px; margin: 12px auto 0; display: flex; gap: 14px; flex-wrap: wrap;
-    font-size: 12px; color: var(--muted);
-  }
+  .tracker-status { font-size: 14px; font-weight: 700; color: #93c5fd; }
 
   /* Controls */
-  .controls { max-width: 840px; margin: 16px auto; padding: 0 16px; }
+  .controls { max-width: 880px; margin: 16px auto; padding: 0 16px; }
   .search-box {
     width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border);
     background: var(--card); color: #fff; font-size: 14px; margin-bottom: 12px; outline: none;
   }
-  .search-box:focus { border-color: var(--primary); }
   .cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
   .cat-btn {
     padding: 8px 16px; border-radius: 20px; border: 1px solid var(--border);
-    background: var(--card); color: var(--muted); font-size: 13px; font-weight: 600;
-    cursor: pointer; white-space: nowrap;
+    background: var(--card); color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
   }
   .cat-btn.active { background: var(--primary); color: #000; border-color: var(--primary); }
 
-  /* ================= ADMIN DASHBOARD ================= */
+  /* ================= ADMIN POS DASHBOARD ================= */
   #adminPanel {
-    display: none; max-width: 840px; margin: 16px auto; padding: 18px;
-    background: #111827; border: 1px solid #374151; border-radius: 16px;
+    display: none; max-width: 880px; margin: 16px auto; padding: 18px;
+    background: #111827; border: 2px solid #3b82f6; border-radius: 16px;
   }
   .admin-header {
     display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
     padding-bottom: 14px; border-bottom: 1px solid #374151; margin-bottom: 14px;
   }
-  .admin-header h2 { font-size: 17px; color: #34d399; }
-  .admin-header small { color: var(--muted); font-size: 12px; display: block; }
-  .admin-actions { display: flex; gap: 8px; }
+  .admin-header h2 { font-size: 17px; color: #60a5fa; }
   .btn-sm { padding: 7px 12px; border-radius: 8px; border: none; font-size: 12px; font-weight: 700; cursor: pointer; }
   .btn-danger { background: var(--danger); color: #fff; }
   .btn-warn { background: var(--warn); color: #000; }
@@ -81,92 +81,58 @@
   }
   .a-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-  /* Analytics Cards */
-  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  /* Live Incoming Order Card */
+  .live-order-card {
+    background: #1f2937; padding: 14px; border-radius: 12px; margin-bottom: 12px;
+    border-left: 5px solid var(--warn);
+  }
+  .live-order-card.accepted { border-left-color: var(--accent); }
+  .live-order-card.delivered { border-left-color: var(--primary); }
+  .live-order-card.rejected { border-left-color: var(--danger); opacity: 0.6; }
+  .lo-top { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .lo-badge { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; text-transform: uppercase; }
+  .badge-pending { background: #fef3c7; color: #92400e; }
+  .badge-accepted { background: #dbeafe; color: #1e40af; }
+  .badge-delivered { background: #d1fae5; color: #065f46; }
+  .lo-details { font-size: 12px; color: #cbd5e1; line-height: 1.5; margin-bottom: 10px; }
+  .lo-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* KPIs & CRM */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
   .kpi-card { background: #1f2937; padding: 14px; border-radius: 12px; border: 1px solid #374151; }
   .kpi-card span { font-size: 11px; color: var(--muted); display: block; margin-bottom: 4px; }
   .kpi-card strong { font-size: 20px; color: #fff; }
-  .kpi-card small { font-size: 11px; color: #34d399; display: block; margin-top: 3px; }
 
-  .analytics-box { background: #1f2937; padding: 14px; border-radius: 12px; border: 1px solid #374151; margin-bottom: 14px; }
-  .analytics-box h4 { font-size: 13px; color: #e5e7eb; margin-bottom: 10px; }
-  .bar-wrap { background: #111827; height: 12px; border-radius: 8px; overflow: hidden; display: flex; margin: 8px 0; }
-  .bar-online { background: #3b82f6; height: 100%; }
-  .bar-cash { background: #10b981; height: 100%; }
-  .legend { display: flex; justify-content: space-between; font-size: 12px; color: #d1d5db; }
+  .crm-table-wrap { overflow-x: auto; }
+  table.crm-table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
+  table.crm-table th, table.crm-table td { padding: 10px; border-bottom: 1px solid #374151; }
+  table.crm-table th { background: #1f2937; color: #93c5fd; }
 
-  /* Admin Menu Editor */
-  .add-dish-form {
-    background: #1f2937; padding: 14px; border-radius: 12px; margin-bottom: 14px;
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px;
-  }
-  .admin-item-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-    background: #1f2937; padding: 10px; border-radius: 10px; margin-bottom: 8px; font-size: 13px;
-  }
-  .admin-thumb { width: 46px; height: 46px; border-radius: 8px; object-fit: cover; background: #0f172a; }
-  .admin-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .mini-input {
-    width: 72px; padding: 5px 7px; border-radius: 6px; border: 1px solid #4b5563;
-    background: #111827; color: #fff; font-size: 12px;
-  }
-
-  /* Orders List in Admin */
-  .order-card {
-    background: #1f2937; padding: 12px; border-radius: 10px; margin-bottom: 10px;
-    border-left: 4px solid var(--primary); font-size: 12px;
-  }
-  .order-card.cancelled { border-left-color: var(--danger); opacity: 0.6; }
-  .order-top { display: flex; justify-content: space-between; margin-bottom: 6px; font-weight: 700; }
-
-  /* Security Settings Box */
-  .security-card {
-    background: #1f2937; padding: 18px; border-radius: 12px; border: 1px solid #374151;
-    max-width: 440px; margin: 0 auto;
-  }
-  .security-card h4 { margin-bottom: 6px; font-size: 15px; color: #fff; }
-  .security-card p { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
-  .field-label { font-size: 11px; color: #cbd5e1; display: block; margin-bottom: 4px; font-weight: 600; }
-
-  /* ================= CUSTOMER MENU GRID ================= */
+  /* Menu Grid */
   .menu-grid {
-    max-width: 840px; margin: 0 auto; padding: 0 16px;
+    max-width: 880px; margin: 0 auto; padding: 0 16px;
     display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px;
   }
   .item-card {
     background: var(--card); border: 1px solid var(--border); border-radius: 16px;
     overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
   }
-  .item-card.sold-out { opacity: 0.55; }
-  .item-img-wrap { position: relative; width: 100%; height: 175px; background: #0f172a; }
+  .item-img-wrap { position: relative; width: 100%; height: 170px; background: #0f172a; }
   .item-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
   .tag-badge {
     position: absolute; top: 10px; left: 10px; background: rgba(15,23,42,0.85);
     color: #34d399; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700;
-    border: 1px solid rgba(52,211,153,0.4);
   }
-  .tag-badge.out { color: #fca5a5; border-color: var(--danger); }
   .item-body { padding: 14px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-  .item-body h3 { font-size: 16px; font-weight: 700; margin-bottom: 5px; }
-  .item-body p { font-size: 12px; color: var(--muted); line-height: 1.4; }
-  .item-bottom {
-    display: flex; justify-content: space-between; align-items: center;
-    margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border);
-  }
+  .item-body h3 { font-size: 16px; margin-bottom: 4px; }
+  .item-body p { font-size: 12px; color: var(--muted); }
+  .item-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
   .price { font-size: 17px; font-weight: 800; color: var(--primary); }
-  .variant-select {
-    background: #0f172a; color: #fff; border: 1px solid var(--border);
-    padding: 6px 8px; border-radius: 8px; font-size: 12px; margin-right: 6px;
-  }
-  .add-btn {
-    background: var(--primary); color: #000; border: none; padding: 8px 14px;
-    border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer;
-  }
-  .add-btn:disabled { background: #475569; color: #94a3b8; cursor: not-allowed; }
+  .add-btn { background: var(--primary); color: #000; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
 
   /* Floating Cart Bar */
   .cart-bar {
-    position: fixed; bottom: 14px; left: 14px; right: 14px; max-width: 810px; margin: 0 auto;
+    position: fixed; bottom: 14px; left: 14px; right: 14px; max-width: 850px; margin: 0 auto;
     background: var(--primary); color: #000; padding: 14px 18px; border-radius: 14px;
     display: flex; justify-content: space-between; align-items: center;
     box-shadow: 0 10px 25px rgba(0,0,0,0.6); cursor: pointer; z-index: 50;
@@ -183,32 +149,46 @@
     background: var(--card); width: 100%; max-width: 560px; border-radius: 20px 20px 0 0;
     padding: 20px; max-height: 92vh; overflow-y: auto; border-top: 1px solid var(--border);
   }
-  .login-box {
-    background: var(--card); width: 100%; max-width: 380px; border-radius: 16px;
-    padding: 24px; border: 1px solid var(--border); text-align: left;
+  .box-modal {
+    background: var(--card); width: 100%; max-width: 400px; border-radius: 16px;
+    padding: 22px; border: 1px solid var(--border);
   }
-  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
   .close-btn { background: none; border: none; color: #fff; font-size: 22px; cursor: pointer; }
-  .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
-  .qty-controls button {
-    background: #334155; color: #fff; border: none; width: 24px; height: 24px; border-radius: 6px; cursor: pointer; font-weight: bold;
+  .form-input {
+    width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
+    background: #0f172a; color: #fff; margin-bottom: 10px; font-size: 13px; outline: none;
   }
-  .pill-group { display: flex; gap: 8px; margin: 10px 0; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pill-group { display: flex; gap: 8px; margin: 8px 0 12px; }
   .pill-btn {
     flex: 1; padding: 9px; border-radius: 8px; border: 1px solid var(--border);
     background: #0f172a; color: #fff; font-size: 12px; font-weight: 600; cursor: pointer;
   }
   .pill-btn.active { background: var(--primary); color: #000; border-color: var(--primary); }
-  .form-input {
-    width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
-    background: #0f172a; color: #fff; margin-bottom: 10px; font-size: 13px; outline: none;
-  }
-  .form-input:focus { border-color: var(--primary); }
-  .summary-box { background: #0f172a; padding: 12px; border-radius: 10px; font-size: 13px; margin-bottom: 14px; }
-  .summary-line { display: flex; justify-content: space-between; margin-bottom: 5px; }
-  .whatsapp-submit {
-    width: 100%; background: #25D366; color: #000; border: none; padding: 13px;
+  .submit-btn {
+    width: 100%; background: var(--primary); color: #000; border: none; padding: 13px;
     border-radius: 10px; font-size: 14px; font-weight: 800; cursor: pointer;
+  }
+  .verified-tag {
+    display: inline-flex; align-items: center; gap: 6px; background: rgba(16,185,129,0.15);
+    color: #34d399; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; margin-bottom: 10px;
+  }
+
+  /* Thermal Receipt Print View */
+  #receiptModal .receipt-paper {
+    background: #fff; color: #000; padding: 20px; border-radius: 8px;
+    font-family: 'Courier New', monospace; font-size: 13px; max-width: 340px; margin: 0 auto;
+  }
+  .r-center { text-align: center; }
+  .r-line { border-top: 1px dashed #000; margin: 8px 0; }
+  .r-row { display: flex; justify-content: space-between; margin: 4px 0; }
+
+  @media print {
+    body * { visibility: hidden; }
+    #receiptPrintArea, #receiptPrintArea * { visibility: visible; }
+    #receiptPrintArea { position: fixed; left: 0; top: 0; width: 100%; }
+    .no-print { display: none !important; }
   }
 </style>
 </head>
@@ -218,353 +198,367 @@
   <div class="top-bar">
     <div class="brand">
       <h1 onclick="secretTap()">🔥 JLT Artisan Grill & Cafe</h1>
-      <p>Cluster D, JLT Dubai • Daily 8:00 AM – 2:00 AM</p>
+      <p>Direct Online Ordering • Cluster D, JLT Dubai</p>
     </div>
-    <span class="status-pill" id="shopStatusBadge">● OPEN NOW</span>
+    <div class="header-right">
+      <button class="account-btn" id="custAccountBtn" onclick="openCustomerAccount()">👤 Sign In / Orders</button>
+      <span class="status-pill">● OPEN</span>
+    </div>
   </div>
-  <div class="info-strip">
-    <span>⚡ 20–30 Mins Delivery</span>
-    <span>🛵 Free Delivery above AED 50</span>
-    <span>💳 Cash & Online Card Accepted</span>
+
+  <!-- Live Order Tracking Banner for Customer -->
+  <div id="liveTrackerBanner">
+    <div>
+      <span style="font-size:11px; color:#cbd5e1;">ACTIVE ORDER TRACKING</span>
+      <div class="tracker-status" id="trackerStatusText">Order #ORD-105 • Waiting for Restaurant Acceptance...</div>
+    </div>
+    <button class="btn-sm btn-blue" onclick="openCustomerAccount()">View My Orders</button>
   </div>
 </header>
 
-<!-- ================= ADMIN DASHBOARD (HIDDEN BY DEFAULT) ================= -->
+<!-- ================= ADMIN / KITCHEN LIVE POS DASHBOARD ================= -->
 <div id="adminPanel">
   <div class="admin-header">
     <div>
-      <h2>📊 Owner POS & Analytics Dashboard</h2>
-      <small id="loggedInUserLabel">Logged in as: admin</small>
+      <h2>🖥️ Kitchen & Store Manager POS (Live)</h2>
+      <small id="adminLoggedLabel">Logged in as: admin</small>
     </div>
-    <div class="admin-actions">
-      <button class="btn-sm btn-warn" id="shopToggleBtn" onclick="toggleShopOpen()">Pause Orders</button>
+    <div style="display:flex; gap:8px;">
       <button class="btn-sm btn-danger" onclick="lockAdmin()">Logout</button>
     </div>
   </div>
 
   <div class="admin-tabs">
-    <button class="a-tab active" onclick="switchAdminTab('analytics', this)">📈 Sales & Payment Analytics</button>
-    <button class="a-tab" onclick="switchAdminTab('orders', this)">🧾 Live Orders (<span id="orderCountTab">0</span>)</button>
-    <button class="a-tab" onclick="switchAdminTab('menu', this)">🍔 Edit Menu & Photos</button>
-    <button class="a-tab" onclick="switchAdminTab('qr', this)">📱 Table QR</button>
-    <button class="a-tab" onclick="switchAdminTab('security', this)">🔐 Security & Password</button>
+    <button class="a-tab active" onclick="switchAdminTab('liveOrders', this)">🔔 Incoming Orders (<span id="pendingBadge">0</span>)</button>
+    <button class="a-tab" onclick="switchAdminTab('crm31', this)">👥 31-Day Customer History</button>
+    <button class="a-tab" onclick="switchAdminTab('analytics', this)">📊 Sales Analytics</button>
+    <button class="a-tab" onclick="switchAdminTab('security', this)">🔐 Change Login</button>
   </div>
 
-  <!-- TAB 1: DEEP ANALYTICS -->
-  <div id="tab-analytics">
+  <!-- TAB 1: LIVE INCOMING ORDERS + ACCEPT + PRINT RECEIPT -->
+  <div id="tab-liveOrders">
+    <div id="liveOrdersContainer"></div>
+  </div>
+
+  <!-- TAB 2: 31+ DAYS CUSTOMER & ORDER HISTORY -->
+  <div id="tab-crm31" style="display:none;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+      <h4 style="font-size:14px; color:#93c5fd;">Verified Customers & Last 31 Days Order Log</h4>
+      <input type="text" class="form-input" id="crmSearch" style="width:220px; margin:0;" placeholder="Search phone or name..." oninput="renderCRM()">
+    </div>
+    <div class="crm-table-wrap">
+      <table class="crm-table">
+        <thead>
+          <tr>
+            <th>Date & Time</th>
+            <th>Verified Customer</th>
+            <th>Saved Delivery Address</th>
+            <th>Items Ordered</th>
+            <th>Amount & Mode</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="crmTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 3: SALES ANALYTICS -->
+  <div id="tab-analytics" style="display:none;">
     <div class="kpi-grid">
-      <div class="kpi-card">
-        <span>TODAY'S TOTAL SALES</span>
-        <strong id="kpiTotalSales">AED 0</strong>
-        <small id="kpiOrderCount">0 Completed Orders</small>
-      </div>
-      <div class="kpi-card">
-        <span>ONLINE / CARD PAYMENTS</span>
-        <strong id="kpiOnlineSales" style="color:#60a5fa;">AED 0</strong>
-        <small id="kpiOnlinePct">0% of total revenue</small>
-      </div>
-      <div class="kpi-card">
-        <span>CASH ON DELIVERY / TABLE</span>
-        <strong id="kpiCashSales" style="color:#34d399;">AED 0</strong>
-        <small id="kpiCashPct">0% of total revenue</small>
-      </div>
-      <div class="kpi-card">
-        <span>AVG. ORDER VALUE (AOV)</span>
-        <strong id="kpiAov">AED 0</strong>
-        <small id="kpiTopItem">Top: Wagyu Burger</small>
-      </div>
-    </div>
-
-    <div class="analytics-box">
-      <h4>💳 Payment Mode Breakdown (Online Payment vs. Cash)</h4>
-      <div class="bar-wrap">
-        <div class="bar-online" id="barOnline" style="width:50%"></div>
-        <div class="bar-cash" id="barCash" style="width:50%"></div>
-      </div>
-      <div class="legend">
-        <span id="legOnline">🔵 Online / Card: AED 0</span>
-        <span id="legCash">🟢 Cash: AED 0</span>
-      </div>
-    </div>
-
-    <div class="analytics-box">
-      <h4>📦 Order Channel Split (Delivery vs. Dine-In vs. Pickup)</h4>
-      <div class="legend" id="channelSplitText" style="flex-wrap:wrap; gap:10px;"></div>
+      <div class="kpi-card"><span>31-DAY TOTAL REVENUE</span><strong id="kpiTotal">AED 0</strong></div>
+      <div class="kpi-card"><span>ONLINE / CARD PAID</span><strong id="kpiOnline" style="color:#60a5fa;">AED 0</strong></div>
+      <div class="kpi-card"><span>CASH ON DELIVERY</span><strong id="kpiCash" style="color:#34d399;">AED 0</strong></div>
+      <div class="kpi-card"><span>VERIFIED CUSTOMERS</span><strong id="kpiCustCount">0</strong></div>
     </div>
   </div>
 
-  <!-- TAB 2: LIVE ORDERS -->
-  <div id="tab-orders" style="display:none;">
-    <div id="adminOrdersList"></div>
-  </div>
-
-  <!-- TAB 3: EDIT MENU, PRICES & PHOTOS -->
-  <div id="tab-menu" style="display:none;">
-    <div class="add-dish-form">
-      <input type="text" class="form-input" id="newDishName" style="margin:0;" placeholder="New Dish Name">
-      <select class="form-input" id="newDishCat" style="margin:0;">
-        <option value="Burgers">Burgers</option>
-        <option value="Grills">Grills</option>
-        <option value="Coffee">Coffee</option>
-        <option value="Desserts">Desserts</option>
-      </select>
-      <input type="number" class="form-input" id="newDishPrice" style="margin:0;" placeholder="Price (AED)">
-      <input type="text" class="form-input" id="newDishImg" style="margin:0;" placeholder="Image URL (optional)">
-      <button class="btn-sm btn-primary" onclick="addNewDish()">+ Add New Item</button>
-    </div>
-    <input type="file" id="hiddenFileInput" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)">
-    <div id="adminMenuList"></div>
-  </div>
-
-  <!-- TAB 4: TABLE QR GENERATOR -->
-  <div id="tab-qr" style="display:none; text-align:center; padding:14px; background:#1f2937; border-radius:12px;">
-    <h4 style="margin-bottom:8px;">Generate Instant Table QR Code</h4>
-    <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">Enter a table number to create a scannable QR code for restaurant tables.</p>
-    <div style="display:flex; gap:8px; max-width:300px; margin:0 auto 14px;">
-      <input type="text" class="form-input" id="qrTableInput" style="margin:0;" placeholder="e.g. Table-05" value="Table-01">
-      <button class="btn-sm btn-primary" onclick="generateQR()">Generate</button>
-    </div>
-    <img id="qrPreviewImg" src="" alt="Table QR" style="background:#fff; padding:10px; border-radius:12px; width:170px; height:170px;">
-    <p id="qrLinkText" style="font-size:11px; color:#93c5fd; margin-top:8px; word-break:break-all;"></p>
-  </div>
-
-  <!-- TAB 5: CHANGE USERNAME & PASSWORD -->
+  <!-- TAB 4: CHANGE USERNAME & PASSWORD -->
   <div id="tab-security" style="display:none;">
-    <div class="security-card">
-      <h4>🔐 Change Admin Username & Password</h4>
-      <p>Update your owner login credentials anytime. Changes save securely for future logins.</p>
-      
-      <label class="field-label">Current Password (Required to save changes)</label>
-      <input type="password" class="form-input" id="secCurrentPass" placeholder="Enter current password">
-
-      <label class="field-label">New Admin Username</label>
-      <input type="text" class="form-input" id="secNewUser" placeholder="e.g. owner_jlt">
-
-      <label class="field-label">New Admin Password (min 4 chars)</label>
-      <input type="password" class="form-input" id="secNewPass" placeholder="Enter new password">
-
-      <label class="field-label">Confirm New Password</label>
-      <input type="password" class="form-input" id="secConfirmPass" placeholder="Re-enter new password">
-
-      <button class="whatsapp-submit" style="padding:11px; margin-bottom:8px;" onclick="updateCredentials()">💾 Save New Login Details</button>
-      <button class="pill-btn" style="width:100%;" onclick="resetDemoCredentials()">Reset to Demo Default (admin / admin123)</button>
+    <div style="max-width:380px; margin:0 auto; background:#1f2937; padding:16px; border-radius:12px;">
+      <h4 style="margin-bottom:10px;">Change Owner Username & Password</h4>
+      <input type="password" class="form-input" id="secCurrPass" placeholder="Current Password">
+      <input type="text" class="form-input" id="secNewUser" placeholder="New Username">
+      <input type="password" class="form-input" id="secNewPass" placeholder="New Password">
+      <button class="submit-btn" onclick="saveNewAdminCreds()">Update Credentials</button>
     </div>
   </div>
 </div>
 
-<!-- ================= CUSTOMER SEARCH & MENU ================= -->
+<!-- ================= CUSTOMER MENU ================= -->
 <div class="controls">
-  <input type="text" class="search-box" id="searchInput" placeholder="🔍 Search burgers, grills, specialty coffee, desserts..." oninput="renderMenu()">
+  <input type="text" class="search-box" id="searchInput" placeholder="🔍 Search burgers, grills, specialty coffee..." oninput="renderMenu()">
   <div class="cats">
     <button class="cat-btn active" onclick="setCat('All', this)">All Menu</button>
-    <button class="cat-btn" onclick="setCat('Burgers', this)">🍔 Gourmet Burgers</button>
+    <button class="cat-btn" onclick="setCat('Burgers', this)">🍔 Burgers</button>
     <button class="cat-btn" onclick="setCat('Grills', this)">🍗 Charcoal Grills</button>
     <button class="cat-btn" onclick="setCat('Coffee', this)">☕ Specialty Coffee</button>
-    <button class="cat-btn" onclick="setCat('Desserts', this)">🍰 Desserts</button>
   </div>
 </div>
 
 <div class="menu-grid" id="menuGrid"></div>
 
-<!-- Bottom Cart Bar -->
-<div class="cart-bar" id="cartBar" onclick="openModal()" style="display:none;">
-  <div>
-    <strong id="barCount">0 Items</strong> • <span id="barTotal">AED 0</span>
-  </div>
-  <div class="view-cart-btn">Review & Order ➤</div>
+<!-- Floating Cart Bar -->
+<div class="cart-bar" id="cartBar" onclick="openCheckout()" style="display:none;">
+  <div><strong id="barCount">0 Items</strong> • <span id="barTotal">AED 0</span></div>
+  <div class="view-cart-btn">Checkout & Order ➤</div>
 </div>
 
-<!-- Admin Username & Password Login Modal -->
-<div class="modal" id="loginModal">
-  <div class="login-box">
-    <h3 style="margin-bottom:4px; text-align:center;">🔒 Owner POS Login</h3>
-    <p style="font-size:12px; color:var(--muted); margin-bottom:14px; text-align:center;">
-      Sign in to manage menu, prices & analytics<br>
-      <small style="color:#34d399;">Demo: <strong>admin</strong> / <strong>admin123</strong></small>
-    </p>
-    <label class="field-label">Username</label>
-    <input type="text" class="form-input" id="loginUserInput" placeholder="Enter username">
-    <label class="field-label">Password</label>
-    <input type="password" class="form-input" id="loginPassInput" placeholder="Enter password">
-    <button class="whatsapp-submit" style="padding:11px; margin-top:4px; margin-bottom:8px;" onclick="verifyLogin()">Sign In to Dashboard</button>
-    <button class="pill-btn" style="width:100%;" onclick="closeLoginModal()">Cancel</button>
-  </div>
-</div>
-
-<!-- Checkout Modal -->
+<!-- ================= DIRECT CHECKOUT MODAL (WITH OTP VERIFICATION) ================= -->
 <div class="modal bottom-sheet" id="checkoutModal">
   <div class="modal-content">
     <div class="modal-header">
-      <h3>🛒 Complete Your Order</h3>
-      <button class="close-btn" onclick="closeModal()">✕</button>
+      <h3>🛍️ Direct App Checkout</h3>
+      <button class="close-btn" onclick="closeModal('checkoutModal')">✕</button>
     </div>
 
-    <div id="cartItemsList"></div>
+    <div id="cartItemsList" style="margin-bottom:12px;"></div>
 
-    <label style="font-size:12px; color:var(--muted); display:block; margin-top:10px;">Order Type:</label>
-    <div class="pill-group">
-      <button class="pill-btn active" id="btnDelivery" onclick="setOrderType('Delivery')">🛵 Delivery</button>
-      <button class="pill-btn" id="btnDineIn" onclick="setOrderType('Dine-In')">🍽️ Dine-In</button>
-      <button class="pill-btn" id="btnPickup" onclick="setOrderType('Pickup')">🛍️ Pickup</button>
-    </div>
+    <!-- Step 1: Phone OTP Verification (If not logged in) -->
+    <div id="otpSection" style="background:#0f172a; padding:14px; border-radius:12px; border:1px solid #334155; margin-bottom:12px;">
+      <h4 style="font-size:14px; margin-bottom:4px; color:#34d399;">📱 Verify Mobile Number (Anti-Spam OTP)</h4>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Verify once to create your account and save your apartment address.</p>
+      
+      <input type="text" class="form-input" id="regName" placeholder="Full Name (e.g. Muhammad Ali)">
+      <div style="display:flex; gap:8px;">
+        <input type="tel" class="form-input" id="regPhone" style="margin:0;" placeholder="+971 50 123 4567">
+        <button class="btn-sm btn-blue" style="white-space:nowrap;" onclick="sendDemoOTP()">Send OTP</button>
+      </div>
 
-    <label style="font-size:12px; color:var(--muted); display:block;">Payment Method:</label>
-    <div class="pill-group">
-      <button class="pill-btn active" id="payOnline" onclick="setPaymentMethod('Online / Card')">💳 Online / Card Link</button>
-      <button class="pill-btn" id="payCash" onclick="setPaymentMethod('Cash')">💵 Cash</button>
-    </div>
-
-    <input type="text" class="form-input" id="custName" placeholder="Your Name (e.g. Tariq)">
-    <input type="text" class="form-input" id="custLocation" placeholder="Delivery Address / Tower (e.g. Saba Tower, JLT)">
-    <input type="text" class="form-input" id="custNotes" placeholder="Notes (e.g. Extra sauce, ring bell)">
-
-    <div style="display:flex; gap:8px; margin-bottom:12px;">
-      <input type="text" class="form-input" id="promoInput" style="margin:0;" placeholder="Promo Code (Try: WELCOME10)">
-      <button class="pill-btn" style="flex:0 0 80px;" onclick="applyPromo()">Apply</button>
-    </div>
-
-    <div class="summary-box">
-      <div class="summary-line"><span>Subtotal:</span><span id="subTotal">AED 0</span></div>
-      <div class="summary-line"><span>Discount:</span><span id="discountAmt" style="color:#34d399;">- AED 0</span></div>
-      <div class="summary-line" style="font-weight:bold; font-size:15px; border-top:1px solid #334155; padding-top:6px;">
-        <span>Total Payable:</span><span id="finalTotal">AED 0</span>
+      <div id="otpVerifyBox" style="display:none; margin-top:10px;">
+        <p id="demoOtpHint" style="font-size:12px; color:#fbbf24; margin-bottom:6px;"></p>
+        <div style="display:flex; gap:8px;">
+          <input type="text" class="form-input" id="otpCodeInput" style="margin:0; text-align:center; letter-spacing:4px;" placeholder="4-Digit OTP">
+          <button class="btn-sm btn-primary" onclick="verifyCustomerOTP()">Verify & Login</button>
+        </div>
       </div>
     </div>
 
-    <button class="whatsapp-submit" onclick="sendWhatsApp()">📲 Place Order via WhatsApp</button>
+    <!-- Step 2: Verified Address & Direct Order Form -->
+    <div id="deliveryAddressSection" style="display:none;">
+      <div class="verified-tag" id="verifiedUserBanner">✅ Verified Account</div>
+      
+      <div class="pill-group">
+        <button class="pill-btn active" id="typeDel" onclick="setOrderType('Delivery')">🛵 Apartment Delivery</button>
+        <button class="pill-btn" id="typeDine" onclick="setOrderType('Dine-In')">🍽️ Dine-In Table</button>
+      </div>
+
+      <div id="addressFields">
+        <input type="text" class="form-input" id="addrArea" placeholder="Area / Cluster (e.g. Cluster D, JLT)">
+        <div class="grid-2">
+          <input type="text" class="form-input" id="addrTower" placeholder="Tower / Building Name">
+          <input type="text" class="form-input" id="addrFlat" placeholder="Apartment / Flat No. (e.g. 2405)">
+        </div>
+      </div>
+      <input type="text" class="form-input" id="orderNotes" placeholder="Delivery/Cooking Notes (e.g. Leave at door / Call on arrival)">
+
+      <label style="font-size:12px; color:var(--muted);">Payment Method:</label>
+      <div class="pill-group">
+        <button class="pill-btn active" id="payCard" onclick="setPayment('Online / Card')">💳 Online / Card</button>
+        <button class="pill-btn" id="payCash" onclick="setPayment('Cash')">💵 Cash on Delivery</button>
+      </div>
+
+      <button class="submit-btn" onclick="submitDirectOrder()">🚀 Place Direct Order Now (<span id="checkoutTotalBtn">AED 0</span>)</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= CUSTOMER ACCOUNT & 31-DAY HISTORY MODAL ================= -->
+<div class="modal" id="accountModal">
+  <div class="box-modal" style="max-width:460px;">
+    <div class="modal-header">
+      <h3>👤 My Account & Order History</h3>
+      <button class="close-btn" onclick="closeModal('accountModal')">✕</button>
+    </div>
+    <div id="accountModalBody"></div>
+  </div>
+</div>
+
+<!-- ================= ADMIN LOGIN MODAL ================= -->
+<div class="modal" id="adminLoginModal">
+  <div class="box-modal">
+    <h3 style="margin-bottom:6px;">🔒 Store Admin / Kitchen Login</h3>
+    <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">Demo: <strong>admin</strong> / <strong>admin123</strong></p>
+    <input type="text" class="form-input" id="admUser" placeholder="Username">
+    <input type="password" class="form-input" id="admPass" placeholder="Password">
+    <button class="submit-btn" style="margin-bottom:8px;" onclick="loginAdmin()">Open Kitchen POS</button>
+    <button class="pill-btn" style="width:100%;" onclick="closeModal('adminLoginModal')">Cancel</button>
+  </div>
+</div>
+
+<!-- ================= PRINTABLE THERMAL RECEIPT MODAL ================= -->
+<div class="modal" id="receiptModal">
+  <div style="width:100%; max-width:360px;">
+    <div class="receipt-paper" id="receiptPrintArea">
+      <div class="r-center">
+        <strong>JLT ARTISAN GRILL & CAFE</strong><br>
+        Cluster D, Jumeirah Lakes Towers, Dubai<br>
+        TRN: 100482910400003<br>
+        Tel: +971 4 555 0192
+      </div>
+      <div class="r-line"></div>
+      <div id="receiptMeta"></div>
+      <div class="r-line"></div>
+      <div id="receiptItems"></div>
+      <div class="r-line"></div>
+      <div id="receiptTotals"></div>
+      <div class="r-line"></div>
+      <div class="r-center" style="font-size:11px; margin-top:6px;">
+        Thank you for ordering directly with us!<br>
+        *** KITCHEN & DELIVERY COPY ***
+      </div>
+    </div>
+    <div class="no-print" style="display:flex; gap:8px; margin-top:12px;">
+      <button class="submit-btn" onclick="window.print()">🖨️ Print Bill / Save PDF</button>
+      <button class="btn-sm btn-danger" onclick="closeModal('receiptModal')">Close</button>
+    </div>
   </div>
 </div>
 
 <script>
-  // Load saved admin credentials or set defaults
-  function getAdminCreds() {
-    const saved = localStorage.getItem('jlt_cafe_admin_creds');
-    return saved ? JSON.parse(saved) : { username: 'admin', password: 'admin123' };
-  }
+  // Storage Keys
+  const CRED_KEY = 'pos_admin_creds_v1';
+  const CUST_KEY = 'pos_verified_customer_v1';
+  const ORDERS_KEY = 'pos_orders_db_v1';
 
-  let isAdminAuthenticated = false;
+  let isAdmin = false;
   let tapCount = 0;
-  let shopOpen = true;
-  let editingPhotoItemId = null;
-
-  let menuData = [
-    { id: 1, name: "Truffle Wagyu Smash Burger", cat: "Burgers", img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80", tag: "Bestseller", desc: "Double Wagyu patty, aged cheddar, caramelized onions & black truffle mayo.", basePrice: 44, variants: [{label: "Single", add: 0}, {label: "Double (+AED 12)", add: 12}], inStock: true },
-    { id: 2, name: "Crispy Nashville Hot Chicken", cat: "Burgers", img: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=600&q=80", tag: "Spicy", desc: "Buttermilk fried chicken breast, coleslaw, pickles & spicy honey glaze.", basePrice: 36, variants: [{label: "Medium", add: 0}, {label: "Extra Hot", add: 0}], inStock: true },
-    { id: 3, name: "Charcoal Mixed Grill Platter", cat: "Grills", img: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=600&q=80", tag: "Chef Special", desc: "Shish tawook, lamb kofta, beef tikka, garlic toum, hummus & warm pita.", basePrice: 68, variants: [{label: "1 Person", add: 0}, {label: "2 Persons (+AED 45)", add: 45}], inStock: true },
-    { id: 4, name: "Peri-Peri Flame Grilled Chicken", cat: "Grills", img: "https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?auto=format&fit=crop&w=600&q=80", tag: "Healthy", desc: "Flame-grilled half chicken marinated 24h in herbs, served with spiced rice.", basePrice: 42, variants: [{label: "Lemon Herb", add: 0}, {label: "Hot Peri", add: 0}], inStock: true },
-    { id: 5, name: "Iced Spanish Pistachio Latte", cat: "Coffee", img: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=600&q=80", tag: "Trending", desc: "Double shot specialty Arabica espresso with roasted pistachio cream.", basePrice: 24, variants: [{label: "Regular", add: 0}, {label: "Large (+AED 5)", add: 5}], inStock: true },
-    { id: 6, name: "San Sebastian Burnt Cheesecake", cat: "Desserts", img: "https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=600&q=80", tag: "Must Try", desc: "Creamy Basque cheesecake served with warm Belgian milk chocolate drizzle.", basePrice: 32, variants: [{label: "Milk Choc", add: 0}, {label: "Pistachio (+AED 4)", add: 4}], inStock: true }
-  ];
-
-  let ordersHistory = [
-    { id: "ORD-104", customer: "Sara K.", type: "Delivery", payment: "Online / Card", total: 112, items: "2x Truffle Wagyu Smash Burger, 1x Iced Spanish Pistachio Latte", status: "Completed", time: "11:45 AM" },
-    { id: "ORD-103", customer: "Omar R.", type: "Dine-In", payment: "Online / Card", total: 92, items: "1x Charcoal Mixed Grill Platter, 1x Iced Spanish Pistachio Latte", status: "Completed", time: "11:10 AM" },
-    { id: "ORD-102", customer: "Bilal M.", type: "Delivery", payment: "Cash", total: 78, items: "1x Peri-Peri Flame Grilled Chicken, 1x Crispy Nashville Hot Chicken", status: "Completed", time: "10:25 AM" },
-    { id: "ORD-101", customer: "Zainab A.", type: "Pickup", payment: "Online / Card", total: 56, items: "1x San Sebastian Burnt Cheesecake, 1x Iced Spanish Pistachio Latte", status: "Completed", time: "09:40 AM" }
-  ];
-
-  let currentCat = "All";
-  let cart = [];
+  let generatedOTP = "";
   let orderType = "Delivery";
   let paymentMethod = "Online / Card";
-  let discountPercent = 0;
+  let currentCat = "All";
+  let cart = [];
 
-  const params = new URLSearchParams(window.location.search);
-  if (params.get('admin') === '1') {
-    document.getElementById('loginModal').style.display = 'flex';
+  const menuData = [
+    { id: 1, name: "Truffle Wagyu Smash Burger", cat: "Burgers", img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80", tag: "Bestseller", desc: "Double Wagyu patty, aged cheddar, caramelized onions & truffle mayo.", price: 44 },
+    { id: 2, name: "Crispy Nashville Hot Chicken", cat: "Burgers", img: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=600&q=80", tag: "Spicy", desc: "Buttermilk fried chicken breast, coleslaw, pickles & spicy honey glaze.", price: 36 },
+    { id: 3, name: "Charcoal Mixed Grill Platter", cat: "Grills", img: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=600&q=80", tag: "Chef Special", desc: "Shish tawook, lamb kofta, beef tikka, garlic toum, hummus & warm pita.", price: 68 },
+    { id: 4, name: "Iced Spanish Pistachio Latte", cat: "Coffee", img: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=600&q=80", tag: "Trending", desc: "Double shot specialty Arabica espresso with roasted pistachio cream.", price: 24 }
+  ];
+
+  // Seed initial 31-day orders if empty
+  function getOrdersDB() {
+    const saved = localStorage.getItem(ORDERS_KEY);
+    if (saved) return JSON.parse(saved);
+    const initial = [
+      { id: "ORD-104", date: "2026-12-02 12:15 PM", timestamp: Date.now() - 1800000, customer: "Sara Khan", phone: "+971504412890", address: "Cluster D, Lake Terrace, Apt 1804", type: "Delivery", payment: "Online / Card", items: [{name:"Truffle Wagyu Smash Burger", qty:2, price:44}], total: 88, status: "Pending" },
+      { id: "ORD-103", date: "2026-12-01 08:40 PM", timestamp: Date.now() - 86400000, customer: "Omar Farooq", phone: "+971558821034", address: "Cluster Y, JBC 3, Apt 902", type: "Delivery", payment: "Cash", items: [{name:"Charcoal Mixed Grill Platter", qty:1, price:68}, {name:"Iced Spanish Pistachio Latte", qty:1, price:24}], total: 92, status: "Delivered" },
+      { id: "ORD-102", date: "2026-11-24 02:10 PM", timestamp: Date.now() - (8 * 86400000), customer: "Sara Khan", phone: "+971504412890", address: "Cluster D, Lake Terrace, Apt 1804", type: "Delivery", payment: "Online / Card", items: [{name:"Crispy Nashville Hot Chicken", qty:2, price:36}], total: 72, status: "Delivered" }
+    ];
+    localStorage.setItem(ORDERS_KEY, JSON.stringify(initial));
+    return initial;
   }
-  if (params.get('table')) {
-    orderType = "Dine-In";
-    setTimeout(() => {
-      setOrderType('Dine-In');
-      document.getElementById('custLocation').value = "Table " + params.get('table');
-    }, 300);
+
+  function saveOrdersDB(db) {
+    localStorage.setItem(ORDERS_KEY, JSON.stringify(db));
+    if (isAdmin) refreshAdminUI();
+    updateCustomerBanner();
   }
 
-  function secretTap() {
-    tapCount++;
-    if (tapCount >= 5) {
-      tapCount = 0;
-      if (!isAdminAuthenticated) document.getElementById('loginModal').style.display = 'flex';
-    }
-    setTimeout(() => { tapCount = 0; }, 2500);
+  function getCustomer() {
+    const c = localStorage.getItem(CUST_KEY);
+    return c ? JSON.parse(c) : null;
   }
 
-  function verifyLogin() {
-    const u = document.getElementById('loginUserInput').value.trim();
-    const p = document.getElementById('loginPassInput').value;
-    const creds = getAdminCreds();
+  function saveCustomer(cust) {
+    localStorage.setItem(CUST_KEY, JSON.stringify(cust));
+    updateCustomerUI();
+  }
 
-    if (u === creds.username && p === creds.password) {
-      isAdminAuthenticated = true;
-      document.getElementById('loginModal').style.display = 'none';
-      document.getElementById('loginUserInput').value = '';
-      document.getElementById('loginPassInput').value = '';
-      document.getElementById('adminPanel').style.display = 'block';
-      document.getElementById('loggedInUserLabel').innerText = `Logged in as: ${creds.username}`;
-      document.getElementById('secNewUser').value = creds.username;
-      refreshAdminAll();
-      generateQR();
+  // ================= CUSTOMER ACCOUNT & OTP =================
+  function updateCustomerUI() {
+    const cust = getCustomer();
+    const btn = document.getElementById('custAccountBtn');
+    if (cust) {
+      btn.innerText = `✅ ${cust.name.split(' ')[0]} (${cust.phone})`;
+      document.getElementById('otpSection').style.display = 'none';
+      document.getElementById('deliveryAddressSection').style.display = 'block';
+      document.getElementById('verifiedUserBanner').innerText = `✅ Verified: ${cust.name} (${cust.phone})`;
+      if (cust.area) document.getElementById('addrArea').value = cust.area;
+      if (cust.tower) document.getElementById('addrTower').value = cust.tower;
+      if (cust.flat) document.getElementById('addrFlat').value = cust.flat;
     } else {
-      alert("Invalid Username or Password!");
+      btn.innerText = "👤 Sign In / Orders";
+      document.getElementById('otpSection').style.display = 'block';
+      document.getElementById('deliveryAddressSection').style.display = 'none';
     }
+    updateCustomerBanner();
   }
 
-  function closeLoginModal() { document.getElementById('loginModal').style.display = 'none'; }
-  function lockAdmin() { isAdminAuthenticated = false; document.getElementById('adminPanel').style.display = 'none'; }
-
-  function updateCredentials() {
-    if (!isAdminAuthenticated) return;
-    const creds = getAdminCreds();
-    const currPass = document.getElementById('secCurrentPass').value;
-    const newUser = document.getElementById('secNewUser').value.trim();
-    const newPass = document.getElementById('secNewPass').value;
-    const confirmPass = document.getElementById('secConfirmPass').value;
-
-    if (currPass !== creds.password) return alert("Current password is incorrect!");
-    if (newUser.length < 3) return alert("Username must be at least 3 characters.");
-    if (newPass.length < 4) return alert("New password must be at least 4 characters.");
-    if (newPass !== confirmPass) return alert("New password and confirm password do not match!");
-
-    localStorage.setItem('jlt_cafe_admin_creds', JSON.stringify({ username: newUser, password: newPass }));
-    document.getElementById('loggedInUserLabel').innerText = `Logged in as: ${newUser}`;
-    document.getElementById('secCurrentPass').value = '';
-    document.getElementById('secNewPass').value = '';
-    document.getElementById('secConfirmPass').value = '';
-    alert(`Success! Login updated to Username: "${newUser}"`);
+  function sendDemoOTP() {
+    const name = document.getElementById('regName').value.trim();
+    const phone = document.getElementById('regPhone').value.trim();
+    if (!name || phone.length < 8) return alert("Please enter your Name and valid Mobile Number!");
+    generatedOTP = String(Math.floor(1000 + Math.random() * 9000));
+    document.getElementById('otpVerifyBox').style.display = 'block';
+    document.getElementById('demoOtpHint').innerText = `📩 Demo SMS Code sent to ${phone}: ${generatedOTP}`;
   }
 
-  function resetDemoCredentials() {
-    localStorage.removeItem('jlt_cafe_admin_creds');
-    document.getElementById('loggedInUserLabel').innerText = "Logged in as: admin";
-    document.getElementById('secNewUser').value = "admin";
-    alert("Reset complete! Default login is now: admin / admin123");
+  function verifyCustomerOTP() {
+    const entered = document.getElementById('otpCodeInput').value.trim();
+    if (entered !== generatedOTP) return alert("Invalid OTP! Please enter the 4-digit code shown.");
+    const cust = {
+      name: document.getElementById('regName').value.trim(),
+      phone: document.getElementById('regPhone').value.trim(),
+      area: "", tower: "", flat: ""
+    };
+    saveCustomer(cust);
   }
 
-  function switchAdminTab(tab, btn) {
-    document.querySelectorAll('.a-tab').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    ['analytics', 'orders', 'menu', 'qr', 'security'].forEach(t => {
-      document.getElementById('tab-' + t).style.display = t === tab ? 'block' : 'none';
-    });
-  }
-
-  function toggleShopOpen() {
-    shopOpen = !shopOpen;
-    const badge = document.getElementById('shopStatusBadge');
-    const btn = document.getElementById('shopToggleBtn');
-    if (shopOpen) {
-      badge.innerText = "● OPEN NOW";
-      badge.classList.remove('closed');
-      btn.innerText = "Pause Orders";
+  function openCustomerAccount() {
+    const cust = getCustomer();
+    const body = document.getElementById('accountModalBody');
+    if (!cust) {
+      body.innerHTML = `<p style="font-size:13px; color:var(--muted);">Add an item to cart and verify your phone number via OTP to create your instant account and view your 31-day order history.</p>`;
     } else {
-      badge.innerText = "● CLOSED NOW";
-      badge.classList.add('closed');
-      btn.innerText = "Re-Open Shop";
+      const thirtyOneDaysAgo = Date.now() - (31 * 86400000);
+      const myOrders = getOrdersDB().filter(o => o.phone === cust.phone && o.timestamp >= thirtyOneDaysAgo);
+      let ordersHtml = myOrders.length ? myOrders.map(o => `
+        <div style="background:#0f172a; padding:10px; border-radius:8px; margin-bottom:8px; font-size:12px;">
+          <div style="display:flex; justify-content:space-between; font-weight:bold;">
+            <span>${o.id} (${o.date})</span>
+            <span style="color:#34d399;">${o.status}</span>
+          </div>
+          <div style="color:#cbd5e1; margin:4px 0;">${o.items.map(i => `${i.qty}x ${i.name}`).join(', ')}</div>
+          <div style="color:var(--muted);">Address: ${o.address} • Total: AED ${o.total}</div>
+        </div>
+      `).join('') : `<p style="font-size:12px; color:var(--muted);">No orders in the last 31 days.</p>`;
+
+      body.innerHTML = `
+        <div class="verified-tag">✅ Verified Customer Account</div>
+        <p style="font-size:13px; margin-bottom:4px;"><strong>Name:</strong> ${cust.name}</p>
+        <p style="font-size:13px; margin-bottom:4px;"><strong>Phone:</strong> ${cust.phone}</p>
+        <p style="font-size:13px; margin-bottom:12px;"><strong>Saved Address:</strong> ${cust.area ? `${cust.area}, ${cust.tower}, Apt ${cust.flat}` : 'Not saved yet'}</p>
+        <h4 style="font-size:13px; color:#93c5fd; margin-bottom:8px;">Last 31 Days Order History (${myOrders.length})</h4>
+        ${ordersHtml}
+        <button class="btn-sm btn-danger" style="width:100%; margin-top:8px;" onclick="logoutCustomer()">Logout Account</button>
+      `;
     }
-    renderMenu();
+    document.getElementById('accountModal').style.display = 'flex';
   }
 
+  function logoutCustomer() {
+    localStorage.removeItem(CUST_KEY);
+    closeModal('accountModal');
+    updateCustomerUI();
+  }
+
+  function updateCustomerBanner() {
+    const cust = getCustomer();
+    const banner = document.getElementById('liveTrackerBanner');
+    if (!cust) { banner.style.display = 'none'; return; }
+    const active = getOrdersDB().find(o => o.phone === cust.phone && (o.status === 'Pending' || o.status === 'Accepted'));
+    if (active) {
+      banner.style.display = 'flex';
+      document.getElementById('trackerStatusText').innerText = active.status === 'Pending'
+        ? `⏳ Order ${active.id} Placed! Waiting for Kitchen to Accept...`
+        : `👨‍🍳 Order ${active.id} ACCEPTED! Kitchen is preparing & printing bill...`;
+    } else {
+      banner.style.display = 'none';
+    }
+  }
+
+  // ================= MENU & CART =================
   function setCat(cat, btn) {
     currentCat = cat;
     document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
@@ -573,320 +567,262 @@
   }
 
   function renderMenu() {
-    const query = document.getElementById('searchInput').value.toLowerCase();
+    const q = document.getElementById('searchInput').value.toLowerCase();
     const grid = document.getElementById('menuGrid');
     grid.innerHTML = "";
-
-    menuData.filter(item => {
-      const matchCat = currentCat === "All" || item.cat === currentCat;
-      const matchSearch = item.name.toLowerCase().includes(query) || item.desc.toLowerCase().includes(query);
-      return matchCat && matchSearch;
-    }).forEach(item => {
-      const optionsHtml = item.variants.map((v, idx) => `<option value="${idx}">${v.label}</option>`).join('');
-      const available = item.inStock && shopOpen;
+    menuData.filter(i => (currentCat === "All" || i.cat === currentCat) && i.name.toLowerCase().includes(q)).forEach(item => {
       grid.innerHTML += `
-        <div class="item-card ${item.inStock ? '' : 'sold-out'}">
+        <div class="item-card">
           <div class="item-img-wrap">
             <img src="${item.img}" alt="${item.name}">
-            <span class="tag-badge ${item.inStock ? '' : 'out'}">${item.inStock ? item.tag : 'Out of Stock'}</span>
+            <span class="tag-badge">${item.tag}</span>
           </div>
           <div class="item-body">
-            <div>
-              <h3>${item.name}</h3>
-              <p>${item.desc}</p>
-            </div>
+            <div><h3>${item.name}</h3><p>${item.desc}</p></div>
             <div class="item-bottom">
-              <span class="price">AED ${item.basePrice}</span>
-              <div>
-                <select class="variant-select" id="var-${item.id}">${optionsHtml}</select>
-                <button class="add-btn" ${available ? '' : 'disabled'} onclick="addToCart(${item.id})">
-                  ${!shopOpen ? 'Closed' : (item.inStock ? '+ Add' : 'Sold Out')}
-                </button>
-              </div>
+              <span class="price">AED ${item.price}</span>
+              <button class="add-btn" onclick="addToCart(${item.id})">+ Add to Order</button>
             </div>
           </div>
         </div>
       `;
     });
-  }
-
-  function refreshAdminAll() {
-    if (!isAdminAuthenticated) return;
-    renderAnalytics();
-    renderAdminOrders();
-    renderAdminMenu();
-  }
-
-  function renderAnalytics() {
-    const validOrders = ordersHistory.filter(o => o.status !== "Cancelled");
-    const totalSales = validOrders.reduce((s, o) => s + o.total, 0);
-    const onlineSales = validOrders.filter(o => o.payment === "Online / Card").reduce((s, o) => s + o.total, 0);
-    const cashSales = validOrders.filter(o => o.payment === "Cash").reduce((s, o) => s + o.total, 0);
-
-    const onlinePct = totalSales ? Math.round((onlineSales / totalSales) * 100) : 0;
-    const cashPct = totalSales ? 100 - onlinePct : 0;
-    const aov = validOrders.length ? Math.round(totalSales / validOrders.length) : 0;
-
-    document.getElementById('kpiTotalSales').innerText = `AED ${totalSales}`;
-    document.getElementById('kpiOrderCount').innerText = `${validOrders.length} Active Orders`;
-    document.getElementById('kpiOnlineSales').innerText = `AED ${onlineSales}`;
-    document.getElementById('kpiOnlinePct').innerText = `${onlinePct}% via Online/Card`;
-    document.getElementById('kpiCashSales').innerText = `AED ${cashSales}`;
-    document.getElementById('kpiCashPct').innerText = `${cashPct}% via Cash`;
-    document.getElementById('kpiAov').innerText = `AED ${aov}`;
-    document.getElementById('kpiTopItem').innerText = `Top: Wagyu Burger`;
-
-    document.getElementById('barOnline').style.width = `${onlinePct}%`;
-    document.getElementById('barCash').style.width = `${cashPct}%`;
-    document.getElementById('legOnline').innerText = `🔵 Online / Card: AED ${onlineSales} (${onlinePct}%)`;
-    document.getElementById('legCash').innerText = `🟢 Cash: AED ${cashSales} (${cashPct}%)`;
-
-    const delCount = validOrders.filter(o => o.type === "Delivery").length;
-    const dineCount = validOrders.filter(o => o.type === "Dine-In").length;
-    const pickCount = validOrders.filter(o => o.type === "Pickup").length;
-    document.getElementById('channelSplitText').innerHTML = `
-      <span>🛵 Delivery: <strong>${delCount}</strong></span>
-      <span>🍽️ Dine-In: <strong>${dineCount}</strong></span>
-      <span>🛍️ Pickup: <strong>${pickCount}</strong></span>
-    `;
-    document.getElementById('orderCountTab').innerText = ordersHistory.length;
-  }
-
-  function renderAdminOrders() {
-    const list = document.getElementById('adminOrdersList');
-    list.innerHTML = "";
-    ordersHistory.forEach((o, idx) => {
-      list.innerHTML += `
-        <div class="order-card ${o.status === 'Cancelled' ? 'cancelled' : ''}">
-          <div class="order-top">
-            <span>${o.id} • ${o.customer} (${o.type})</span>
-            <span style="color:#34d399;">AED ${o.total} • ${o.payment}</span>
-          </div>
-          <p style="color:#d1d5db; margin-bottom:8px;">${o.items} <small style="color:var(--muted);">(${o.time})</small></p>
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span>Status: <strong>${o.status}</strong></span>
-            <div>
-              ${o.status !== 'Cancelled' ? `<button class="btn-sm btn-danger" onclick="cancelOrder(${idx})">Cancel Order</button>` : ''}
-            </div>
-          </div>
-        </div>
-      `;
-    });
-  }
-
-  function cancelOrder(idx) {
-    ordersHistory[idx].status = "Cancelled";
-    refreshAdminAll();
-  }
-
-  function renderAdminMenu() {
-    const list = document.getElementById('adminMenuList');
-    list.innerHTML = "";
-    menuData.forEach(item => {
-      list.innerHTML += `
-        <div class="admin-item-row">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <img src="${item.img}" class="admin-thumb">
-            <div>
-              <strong>${item.name}</strong><br>
-              <small style="color:var(--muted);">${item.cat}</small>
-            </div>
-          </div>
-          <div class="admin-controls">
-            AED <input type="number" class="mini-input" value="${item.basePrice}" onchange="updatePrice(${item.id}, this.value)">
-            <button class="btn-sm btn-blue" onclick="triggerPhotoChange(${item.id})">📷 Photo</button>
-            <button class="btn-sm ${item.inStock ? 'btn-primary' : 'btn-danger'}" onclick="toggleStock(${item.id})">
-              ${item.inStock ? 'In Stock' : 'Out'}
-            </button>
-            <button class="btn-sm btn-danger" onclick="deleteDish(${item.id})">🗑️</button>
-          </div>
-        </div>
-      `;
-    });
-  }
-
-  function updatePrice(id, val) {
-    const item = menuData.find(i => i.id === id);
-    if (item && val > 0) { item.basePrice = Number(val); renderMenu(); }
-  }
-
-  function toggleStock(id) {
-    const item = menuData.find(i => i.id === id);
-    if (item) { item.inStock = !item.inStock; renderMenu(); renderAdminMenu(); }
-  }
-
-  function deleteDish(id) {
-    menuData = menuData.filter(i => i.id !== id);
-    renderMenu();
-    renderAdminMenu();
-  }
-
-  function triggerPhotoChange(id) {
-    editingPhotoItemId = id;
-    document.getElementById('hiddenFileInput').click();
-  }
-
-  function handlePhotoUpload(event) {
-    const file = event.target.files[0];
-    if (!file || !editingPhotoItemId) return;
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      const item = menuData.find(i => i.id === editingPhotoItemId);
-      if (item) {
-        item.img = e.target.result;
-        renderMenu();
-        renderAdminMenu();
-      }
-    };
-    reader.readAsDataURL(file);
-  }
-
-  function addNewDish() {
-    const name = document.getElementById('newDishName').value.trim();
-    const cat = document.getElementById('newDishCat').value;
-    const price = Number(document.getElementById('newDishPrice').value);
-    const img = document.getElementById('newDishImg').value.trim() || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80";
-    if (!name || !price) return alert("Enter dish name and price!");
-
-    menuData.unshift({
-      id: Date.now(), name, cat, img, tag: "New",
-      desc: "Freshly prepared house specialty made to order.",
-      basePrice: price, variants: [{label: "Regular", add: 0}], inStock: true
-    });
-    document.getElementById('newDishName').value = "";
-    document.getElementById('newDishPrice').value = "";
-    document.getElementById('newDishImg').value = "";
-    renderMenu();
-    renderAdminMenu();
-  }
-
-  function generateQR() {
-    const table = document.getElementById('qrTableInput').value.trim() || "Table-01";
-    const baseUrl = window.location.href.split('?')[0];
-    const fullUrl = `${baseUrl}?table=${encodeURIComponent(table)}`;
-    document.getElementById('qrPreviewImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(fullUrl)}`;
-    document.getElementById('qrLinkText').innerText = fullUrl;
   }
 
   function addToCart(id) {
     const item = menuData.find(i => i.id === id);
-    const varIdx = document.getElementById(`var-${id}`).value;
-    const variant = item.variants[varIdx];
-    const finalPrice = item.basePrice + variant.add;
-    const key = `${id}-${variant.label}`;
-
-    const existing = cart.find(c => c.key === key);
-    if (existing) existing.qty++;
-    else cart.push({ key, name: item.name, variant: variant.label, price: finalPrice, qty: 1 });
-    updateCartUI();
+    const ex = cart.find(c => c.id === id);
+    if (ex) ex.qty++;
+    else cart.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
+    updateCartBar();
   }
 
-  function changeQty(idx, delta) {
-    cart[idx].qty += delta;
-    if (cart[idx].qty <= 0) cart.splice(idx, 1);
-    updateCartUI();
-    if (cart.length === 0) closeModal();
-  }
-
-  function updateCartUI() {
+  function updateCartBar() {
     const count = cart.reduce((s, c) => s + c.qty, 0);
-    const sub = cart.reduce((s, c) => s + (c.price * c.qty), 0);
-    document.getElementById('cartBar').style.display = count > 0 ? 'flex' : 'none';
+    const total = cart.reduce((s, c) => s + (c.price * c.qty), 0);
+    document.getElementById('cartBar').style.display = count ? 'flex' : 'none';
     document.getElementById('barCount').innerText = `${count} Item${count > 1 ? 's' : ''}`;
-    document.getElementById('barTotal').innerText = `AED ${sub}`;
+    document.getElementById('barTotal').innerText = `AED ${total}`;
+    document.getElementById('checkoutTotalBtn').innerText = `AED ${total}`;
+  }
 
+  function openCheckout() {
     const list = document.getElementById('cartItemsList');
-    list.innerHTML = "";
-    cart.forEach((c, i) => {
-      list.innerHTML += `
-        <div class="cart-item">
-          <div><strong>${c.name}</strong> <small style="color:var(--muted);">(${c.variant})</small><br><span style="color:#10b981;">AED ${c.price * c.qty}</span></div>
-          <div class="qty-controls">
-            <button onclick="changeQty(${i}, -1)">-</button>
-            <span style="margin:0 8px;">${c.qty}</span>
-            <button onclick="changeQty(${i}, 1)">+</button>
-          </div>
-        </div>
-      `;
-    });
-
-    const discount = Math.round(sub * (discountPercent / 100));
-    document.getElementById('subTotal').innerText = `AED ${sub}`;
-    document.getElementById('discountAmt').innerText = `- AED ${discount}`;
-    document.getElementById('finalTotal').innerText = `AED ${sub - discount}`;
+    list.innerHTML = cart.map(c => `
+      <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #283548; font-size:13px;">
+        <span>${c.qty}x ${c.name}</span>
+        <strong style="color:#10b981;">AED ${c.qty * c.price}</strong>
+      </div>
+    `).join('');
+    updateCustomerUI();
+    document.getElementById('checkoutModal').style.display = 'flex';
   }
 
-  function setOrderType(type) {
-    orderType = type;
-    ['Delivery', 'Dine-In', 'Pickup'].forEach(t => {
-      document.getElementById('btn' + t.replace('-', '')).classList.toggle('active', t === type);
-    });
-    const loc = document.getElementById('custLocation');
-    if (type === 'Dine-In') loc.placeholder = "Table Number (e.g. Table 05)";
-    else if (type === 'Pickup') loc.placeholder = "Pickup Time (e.g. In 15 mins)";
-    else loc.placeholder = "Delivery Address / Tower (e.g. Saba Tower, JLT)";
+  function setOrderType(t) {
+    orderType = t;
+    document.getElementById('typeDel').classList.toggle('active', t === 'Delivery');
+    document.getElementById('typeDine').classList.toggle('active', t === 'Dine-In');
+    document.getElementById('addressFields').style.display = t === 'Delivery' ? 'block' : 'none';
   }
 
-  function setPaymentMethod(method) {
-    paymentMethod = method;
-    document.getElementById('payOnline').classList.toggle('active', method === 'Online / Card');
-    document.getElementById('payCash').classList.toggle('active', method === 'Cash');
+  function setPayment(p) {
+    paymentMethod = p;
+    document.getElementById('payCard').classList.toggle('active', p === 'Online / Card');
+    document.getElementById('payCash').classList.toggle('active', p === 'Cash');
   }
 
-  function applyPromo() {
-    if (document.getElementById('promoInput').value.trim().toUpperCase() === "WELCOME10") {
-      discountPercent = 10;
-      alert("Promo Applied: 10% Discount!");
-      updateCartUI();
+  function submitDirectOrder() {
+    const cust = getCustomer();
+    if (!cust) return alert("Please verify your phone via OTP first!");
+    let fullAddress = "Dine-In Table";
+    if (orderType === 'Delivery') {
+      const area = document.getElementById('addrArea').value.trim();
+      const tower = document.getElementById('addrTower').value.trim();
+      const flat = document.getElementById('addrFlat').value.trim();
+      if (!area || !tower || !flat) return alert("Please enter Cluster/Area, Tower Name, and Apartment Number!");
+      fullAddress = `${area}, ${tower}, Apt ${flat}`;
+      // Save address to customer profile
+      cust.area = area; cust.tower = tower; cust.flat = flat;
+      saveCustomer(cust);
+    }
+
+    const total = cart.reduce((s, c) => s + (c.price * c.qty), 0);
+    const db = getOrdersDB();
+    const newOrder = {
+      id: "ORD-" + (101 + db.length),
+      date: new Date().toLocaleString([], { year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' }),
+      timestamp: Date.now(),
+      customer: cust.name,
+      phone: cust.phone,
+      address: fullAddress,
+      notes: document.getElementById('orderNotes').value.trim(),
+      type: orderType,
+      payment: paymentMethod,
+      items: [...cart],
+      total: total,
+      status: "Pending"
+    };
+
+    db.unshift(newOrder);
+    saveOrdersDB(db);
+    cart = [];
+    updateCartBar();
+    closeModal('checkoutModal');
+    alert(`🎉 Order ${newOrder.id} Sent Directly to Kitchen! Track status at the top of your screen.`);
+  }
+
+  // ================= ADMIN / KITCHEN POS =================
+  if (new URLSearchParams(window.location.search).get('admin') === '1') {
+    document.getElementById('adminLoginModal').style.display = 'flex';
+  }
+
+  function secretTap() {
+    tapCount++;
+    if (tapCount >= 5) {
+      tapCount = 0;
+      if (!isAdmin) document.getElementById('adminLoginModal').style.display = 'flex';
+    }
+    setTimeout(() => { tapCount = 0; }, 2500);
+  }
+
+  function getAdminCreds() {
+    const s = localStorage.getItem(CRED_KEY);
+    return s ? JSON.parse(s) : { username: 'admin', password: 'admin123' };
+  }
+
+  function loginAdmin() {
+    const u = document.getElementById('admUser').value.trim();
+    const p = document.getElementById('admPass').value;
+    const creds = getAdminCreds();
+    if (u === creds.username && p === creds.password) {
+      isAdmin = true;
+      closeModal('adminLoginModal');
+      document.getElementById('adminPanel').style.display = 'block';
+      document.getElementById('adminLoggedLabel').innerText = `Logged in as: ${creds.username}`;
+      refreshAdminUI();
     } else {
-      alert("Try promo code: WELCOME10");
+      alert("Invalid Admin Credentials!");
     }
   }
 
-  function openModal() { document.getElementById('checkoutModal').style.display = 'flex'; }
-  function closeModal() { document.getElementById('checkoutModal').style.display = 'none'; }
-
-  function sendWhatsApp() {
-    const name = document.getElementById('custName').value || "Guest";
-    const loc = document.getElementById('custLocation').value || "Not specified";
-    const notes = document.getElementById('custNotes').value || "None";
-    const sub = cart.reduce((s, c) => s + (c.price * c.qty), 0);
-    const finalAmt = sub - Math.round(sub * (discountPercent / 100));
-
-    const itemsSummary = cart.map(c => `${c.qty}x ${c.name}`).join(', ');
-    ordersHistory.unshift({
-      id: "ORD-" + (100 + ordersHistory.length + 1),
-      customer: name,
-      type: orderType,
-      payment: paymentMethod,
-      total: finalAmt,
-      items: itemsSummary,
-      status: "Completed",
-      time: "Just now"
-    });
-    if (isAdminAuthenticated) refreshAdminAll();
-
-    let itemsText = cart.map(c => `• ${c.qty}x ${c.name} (${c.variant}) - AED ${c.price * c.qty}`).join('%0A');
-    let msg = `*NEW ORDER - JLT ARTISAN CAFE*%0A` +
-              `--------------------------%0A` +
-              `*Order Type:* ${orderType}%0A` +
-              `*Payment:* ${paymentMethod}%0A` +
-              `*Customer:* ${name}%0A` +
-              `*Location/Table:* ${loc}%0A` +
-              `--------------------------%0A` +
-              `${itemsText}%0A` +
-              `--------------------------%0A` +
-              `*Notes:* ${notes}%0A` +
-              `*Total Payable: AED ${finalAmt}*`;
-
-    window.open(`https://wa.me/971500000000?text=${msg}`, '_blank');
+  function lockAdmin() {
+    isAdmin = false;
+    document.getElementById('adminPanel').style.display = 'none';
   }
 
+  function saveNewAdminCreds() {
+    const creds = getAdminCreds();
+    if (document.getElementById('secCurrPass').value !== creds.password) return alert("Wrong current password!");
+    const nu = document.getElementById('secNewUser').value.trim();
+    const np = document.getElementById('secNewPass').value;
+    if (nu.length < 3 || np.length < 4) return alert("Username min 3 chars, Password min 4 chars.");
+    localStorage.setItem(CRED_KEY, JSON.stringify({ username: nu, password: np }));
+    document.getElementById('adminLoggedLabel').innerText = `Logged in as: ${nu}`;
+    alert("Admin Login Updated!");
+  }
+
+  function switchAdminTab(tab, btn) {
+    document.querySelectorAll('.a-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    ['liveOrders', 'crm31', 'analytics', 'security'].forEach(t => {
+      document.getElementById('tab-' + t).style.display = t === tab ? 'block' : 'none';
+    });
+  }
+
+  function refreshAdminUI() {
+    const db = getOrdersDB();
+    const pendingCount = db.filter(o => o.status === 'Pending').length;
+    document.getElementById('pendingBadge').innerText = pendingCount;
+
+    // 1. Live Incoming Orders
+    const container = document.getElementById('liveOrdersContainer');
+    container.innerHTML = db.map((o, idx) => `
+      <div class="live-order-card ${o.status.toLowerCase()}">
+        <div class="lo-top">
+          <div>
+            <strong>${o.id}</strong> • ${o.customer} (<span style="color:#60a5fa;">${o.phone}</span>)
+            <span class="lo-badge badge-${o.status.toLowerCase()}">${o.status}</span>
+          </div>
+          <strong style="color:#34d399;">AED ${o.total} (${o.payment})</strong>
+        </div>
+        <div class="lo-details">
+          📍 <strong>Address:</strong> ${o.address} (${o.type}) | 🕒 ${o.date}<br>
+          🍽️ <strong>Items:</strong> ${o.items.map(i => `${i.qty}x ${i.name}`).join(', ')}
+          ${o.notes ? `<br>📝 <strong>Note:</strong> ${o.notes}` : ''}
+        </div>
+        <div class="lo-actions">
+          ${o.status === 'Pending' ? `<button class="btn-sm btn-primary" onclick="changeOrderStatus(${idx}, 'Accepted')">✅ Accept Order</button>` : ''}
+          ${o.status === 'Accepted' ? `<button class="btn-sm btn-blue" onclick="changeOrderStatus(${idx}, 'Delivered')">🛵 Mark Delivered</button>` : ''}
+          <button class="btn-sm btn-warn" onclick="openReceipt(${idx})">🖨️ Print Receipt</button>
+          ${o.status === 'Pending' ? `<button class="btn-sm btn-danger" onclick="changeOrderStatus(${idx}, 'Rejected')">❌ Reject</button>` : ''}
+        </div>
+      </div>
+    `).join('');
+
+    // 2. 31-Day CRM & Analytics
+    renderCRM();
+    const thirtyOneDaysAgo = Date.now() - (31 * 86400000);
+    const valid31 = db.filter(o => o.timestamp >= thirtyOneDaysAgo && o.status !== 'Rejected');
+    const total31 = valid31.reduce((s, o) => s + o.total, 0);
+    const online31 = valid31.filter(o => o.payment === 'Online / Card').reduce((s, o) => s + o.total, 0);
+    const cash31 = valid31.filter(o => o.payment === 'Cash').reduce((s, o) => s + o.total, 0);
+    const uniquePhones = new Set(valid31.map(o => o.phone)).size;
+
+    document.getElementById('kpiTotal').innerText = `AED ${total31}`;
+    document.getElementById('kpiOnline').innerText = `AED ${online31}`;
+    document.getElementById('kpiCash').innerText = `AED ${cash31}`;
+    document.getElementById('kpiCustCount').innerText = uniquePhones;
+  }
+
+  function changeOrderStatus(idx, newStatus) {
+    const db = getOrdersDB();
+    db[idx].status = newStatus;
+    saveOrdersDB(db);
+  }
+
+  function renderCRM() {
+    const q = (document.getElementById('crmSearch')?.value || '').toLowerCase();
+    const thirtyOneDaysAgo = Date.now() - (31 * 86400000);
+    const rows = getOrdersDB().filter(o => o.timestamp >= thirtyOneDaysAgo && (o.customer.toLowerCase().includes(q) || o.phone.includes(q)));
+    document.getElementById('crmTableBody').innerHTML = rows.map(o => `
+      <tr>
+        <td>${o.date}</td>
+        <td><strong>${o.customer}</strong><br><span style="color:#60a5fa;">${o.phone}</span></td>
+        <td>${o.address}</td>
+        <td>${o.items.map(i => `${i.qty}x ${i.name}`).join(', ')}</td>
+        <td><strong>AED ${o.total}</strong><br><small>${o.payment}</small></td>
+        <td><strong>${o.status}</strong></td>
+      </tr>
+    `).join('');
+  }
+
+  function openReceipt(idx) {
+    const o = getOrdersDB()[idx];
+    document.getElementById('receiptMeta').innerHTML = `
+      <div class="r-row"><span>Order No:</span><strong>${o.id}</strong></div>
+      <div class="r-row"><span>Date:</span><span>${o.date}</span></div>
+      <div class="r-row"><span>Customer:</span><span>${o.customer}</span></div>
+      <div class="r-row"><span>Phone:</span><span>${o.phone}</span></div>
+      <div style="margin-top:4px;"><strong>Deliver To:</strong> ${o.address}</div>
+      ${o.notes ? `<div><strong>Note:</strong> ${o.notes}</div>` : ''}
+    `;
+    document.getElementById('receiptItems').innerHTML = o.items.map(i => `
+      <div class="r-row">
+        <span>${i.qty} x ${i.name}</span>
+        <span>AED ${i.qty * i.price}</span>
+      </div>
+    `).join('');
+    document.getElementById('receiptTotals').innerHTML = `
+      <div class="r-row"><span>Payment Mode:</span><strong>${o.payment}</strong></div>
+      <div class="r-row" style="font-size:15px;"><strong>GRAND TOTAL:</strong><strong>AED ${o.total}</strong></div>
+    `;
+    document.getElementById('receiptModal').style.display = 'flex';
+  }
+
+  function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
   renderMenu();
-</script>
-</body>
-</html>
-  renderMenu();
+  updateCustomerUI();
 </script>
 </body>
 </html>
