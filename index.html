@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JLT Artisan Cafe & Grill | Digital Menu & Ordering</title>
+<style>
+  :root {
+    --primary: #10b981;
+    --primary-dark: #059669;
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 100px; }
+
+  /* Header & Info Banner */
+  header {
+    background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%);
+    padding: 20px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .top-bar { max-width: 720px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+  .brand h1 { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .brand p { font-size: 12px; color: #a7f3d0; margin-top: 3px; }
+  .admin-toggle {
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+    color: #fff; padding: 7px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; font-weight: 600;
+  }
+  .admin-toggle.active { background: #f59e0b; color: #000; border-color: #f59e0b; }
+
+  .info-strip {
+    max-width: 720px; margin: 12px auto 0; display: flex; gap: 12px; flex-wrap: wrap;
+    font-size: 12px; color: var(--muted);
+  }
+  .badge { background: rgba(16,185,129,0.15); color: #34d399; padding: 3px 8px; border-radius: 6px; font-weight: 600; }
+
+  /* Search & Categories */
+  .controls { max-width: 720px; margin: 16px auto; padding: 0 16px; }
+  .search-box {
+    width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--card); color: #fff; font-size: 14px; margin-bottom: 12px; outline: none;
+  }
+  .search-box:focus { border-color: var(--primary); }
+  .cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
+  .cat-btn {
+    padding: 8px 16px; border-radius: 20px; border: 1px solid var(--border);
+    background: var(--card); color: var(--muted); font-size: 13px; font-weight: 600;
+    cursor: pointer; white-space: nowrap; transition: 0.2s;
+  }
+  .cat-btn.active { background: var(--primary); color: #000; border-color: var(--primary); }
+
+  /* Admin Panel Box */
+  #adminPanel {
+    display: none; max-width: 720px; margin: 0 auto 16px; padding: 16px;
+    background: #1e1b4b; border: 1px solid #4338ca; border-radius: 12px;
+  }
+  #adminPanel h3 { font-size: 15px; color: #c7d2fe; margin-bottom: 10px; }
+  .admin-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.1); font-size: 13px;
