@@ -3,10 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JLT Artisan Grill | Complete Direct Ordering & Admin POS</title>
-<!-- Firebase SDKs (For Real SMS OTP when configured) -->
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<title>JLT Artisan Grill | Direct Online Ordering & Admin POS</title>
 <style>
   :root {
     --primary: #10b981;
@@ -200,17 +197,6 @@
     width: 100%; background: var(--primary); color: #000; border: none; padding: 13px;
     border-radius: 10px; font-size: 14px; font-weight: 800; cursor: pointer;
   }
-  .verified-tag {
-    display: inline-flex; align-items: center; gap: 6px; background: rgba(16,185,129,0.15);
-    color: #34d399; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; margin-bottom: 10px;
-  }
-
-  /* Virtual Phone SMS Popup (Only for Demo Mode when Firebase keys are empty) */
-  #virtualSmsToast {
-    display: none; position: fixed; top: 16px; right: 16px; z-index: 9999;
-    background: #1e293b; border: 2px solid #3b82f6; border-radius: 14px;
-    padding: 14px 16px; max-width: 310px; box-shadow: 0 15px 35px rgba(0,0,0,0.7);
-  }
 
   /* Thermal Receipt */
   #receiptModal .receipt-paper {
@@ -231,17 +217,6 @@
 </head>
 <body>
 
-<!-- Virtual SMS Inbox Notification (For Demo Testing without SMS API cost) -->
-<div id="virtualSmsToast">
-  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-    <strong style="font-size:12px; color:#60a5fa;">📲 MESSAGES • <span id="smsTargetPhone"></span></strong>
-    <button onclick="document.getElementById('virtualSmsToast').style.display='none'" style="background:none; border:none; color:#94a3b8; cursor:pointer;">✕</button>
-  </div>
-  <p style="font-size:12px; color:#e2e8f0; line-height:1.4;">
-    Your JLT Artisan Grill verification code is <strong style="font-size:15px; color:#34d399;" id="smsCodeDisplay"></strong>. Do not share this code.
-  </p>
-</div>
-
 <header>
   <div class="top-bar">
     <div class="brand">
@@ -249,7 +224,7 @@
       <p>Direct Online Ordering • Cluster D, JLT Dubai</p>
     </div>
     <div class="header-right">
-      <button class="account-btn" id="custAccountBtn" onclick="openCustomerAccount()">👤 Sign In / Orders</button>
+      <button class="account-btn" id="custAccountBtn" onclick="openCustomerAccount()">👤 My Orders</button>
       <span class="status-pill" id="shopStatusBadge">● OPEN</span>
     </div>
   </div>
@@ -284,12 +259,12 @@
     <button class="a-tab" onclick="switchAdminTab('security', this)">🔐 Login Settings</button>
   </div>
 
-  <!-- TAB 1: INCOMING ORDERS (WITH BLOCKED WARNING & MANUAL ACCEPT/REJECT) -->
+  <!-- TAB 1: INCOMING ORDERS -->
   <div id="tab-liveOrders">
     <div id="liveOrdersContainer"></div>
   </div>
 
-  <!-- TAB 2: COMPLETE MENU CONTROL (ADD, DELETE, PRICE +/-, PHOTO, STOCK) -->
+  <!-- TAB 2: COMPLETE MENU CONTROL -->
   <div id="tab-menuCtrl" style="display:none;">
     <div class="add-dish-box">
       <strong style="font-size:13px; color:#34d399;">➕ Add New Item to Menu</strong>
@@ -378,7 +353,7 @@
   <div class="view-cart-btn">Checkout & Order ➤</div>
 </div>
 
-<!-- ================= DIRECT CHECKOUT MODAL ================= -->
+<!-- ================= DIRECT INSTANT CHECKOUT MODAL ================= -->
 <div class="modal bottom-sheet" id="checkoutModal">
   <div class="modal-content">
     <div class="modal-header">
@@ -388,61 +363,40 @@
 
     <div id="cartItemsList" style="margin-bottom:12px;"></div>
 
-    <!-- Step 1: Phone OTP Verification -->
-    <div id="otpSection" style="background:#0f172a; padding:14px; border-radius:12px; border:1px solid #334155; margin-bottom:12px;">
-      <h4 style="font-size:14px; margin-bottom:4px; color:#34d399;">📱 Mobile OTP Verification</h4>
-      <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">An OTP code will be sent to your mobile number to verify your account.</p>
-      
-      <input type="text" class="form-input" id="regName" placeholder="Full Name (e.g. Muhammad Ali)">
-      <div style="display:flex; gap:8px;">
-        <input type="tel" class="form-input" id="regPhone" style="margin:0;" placeholder="+971501234567">
-        <button class="btn-sm btn-blue" id="sendOtpBtn" style="white-space:nowrap;" onclick="sendMobileOTP()">Send OTP</button>
-      </div>
-      <div id="recaptcha-container" style="margin-top:6px;"></div>
-
-      <div id="otpVerifyBox" style="display:none; margin-top:10px;">
-        <p style="font-size:12px; color:#93c5fd; margin-bottom:6px;">Enter the 4-digit OTP sent to <strong id="sentToLabel"></strong>:</p>
-        <div style="display:flex; gap:8px;">
-          <input type="text" class="form-input" id="otpCodeInput" style="margin:0; text-align:center; letter-spacing:4px;" placeholder="OTP Code">
-          <button class="btn-sm btn-primary" onclick="verifyMobileOTP()">Verify & Continue</button>
-        </div>
-      </div>
+    <div class="grid-2">
+      <input type="text" class="form-input" id="custNameInput" placeholder="Full Name (e.g. Muhammad Ali)">
+      <input type="tel" class="form-input" id="custPhoneInput" placeholder="Mobile (+971 50 123 4567)">
     </div>
 
-    <!-- Step 2: Verified Address & Direct Order -->
-    <div id="deliveryAddressSection" style="display:none;">
-      <div class="verified-tag" id="verifiedUserBanner">✅ Verified Account</div>
-      
-      <div class="pill-group">
-        <button class="pill-btn active" id="typeDel" onclick="setOrderType('Delivery')">🛵 Apartment Delivery</button>
-        <button class="pill-btn" id="typeDine" onclick="setOrderType('Dine-In')">🍽️ Dine-In Table</button>
-      </div>
-
-      <div id="addressFields">
-        <input type="text" class="form-input" id="addrArea" placeholder="Area / Cluster (e.g. Cluster D, JLT)">
-        <div class="grid-2">
-          <input type="text" class="form-input" id="addrTower" placeholder="Tower / Building Name">
-          <input type="text" class="form-input" id="addrFlat" placeholder="Apartment / Flat No. (e.g. 2405)">
-        </div>
-      </div>
-      <input type="text" class="form-input" id="orderNotes" placeholder="Notes (e.g. Leave at door / Extra spicy)">
-
-      <label style="font-size:12px; color:var(--muted);">Payment Method:</label>
-      <div class="pill-group">
-        <button class="pill-btn active" id="payCard" onclick="setPayment('Online / Card')">💳 Online / Card</button>
-        <button class="pill-btn" id="payCash" onclick="setPayment('Cash')">💵 Cash on Delivery</button>
-      </div>
-
-      <button class="submit-btn" onclick="submitDirectOrder()">🚀 Place Direct Order Now (<span id="checkoutTotalBtn">AED 0</span>)</button>
+    <div class="pill-group">
+      <button class="pill-btn active" id="typeDel" onclick="setOrderType('Delivery')">🛵 Apartment Delivery</button>
+      <button class="pill-btn" id="typeDine" onclick="setOrderType('Dine-In')">🍽️ Dine-In Table</button>
     </div>
+
+    <div id="addressFields">
+      <input type="text" class="form-input" id="addrArea" placeholder="Area / Cluster (e.g. Cluster D, JLT)">
+      <div class="grid-2">
+        <input type="text" class="form-input" id="addrTower" placeholder="Tower / Building Name">
+        <input type="text" class="form-input" id="addrFlat" placeholder="Apartment / Flat No. (e.g. 2405)">
+      </div>
+    </div>
+    <input type="text" class="form-input" id="orderNotes" placeholder="Notes (e.g. Leave at door / Extra spicy)">
+
+    <label style="font-size:12px; color:var(--muted);">Payment Method:</label>
+    <div class="pill-group">
+      <button class="pill-btn active" id="payCard" onclick="setPayment('Online / Card')">💳 Online / Card</button>
+      <button class="pill-btn" id="payCash" onclick="setPayment('Cash')">💵 Cash on Delivery</button>
+    </div>
+
+    <button class="submit-btn" onclick="submitDirectOrder()">🚀 Place Direct Order Now (<span id="checkoutTotalBtn">AED 0</span>)</button>
   </div>
 </div>
 
-<!-- Customer Account Modal -->
+<!-- Customer Account & 31-Day Order History Modal -->
 <div class="modal" id="accountModal">
   <div class="box-modal" style="max-width:460px;">
     <div class="modal-header">
-      <h3>👤 My Account & Order History</h3>
+      <h3>👤 My Account & 31-Day History</h3>
       <button class="close-btn" onclick="closeModal('accountModal')">✕</button>
     </div>
     <div id="accountModalBody"></div>
@@ -486,32 +440,15 @@
 </div>
 
 <script>
-  // ================= OPTIONAL REAL FIREBASE PHONE AUTH CONFIG =================
-  // Paste your Firebase Web App config here to enable 100% real carrier SMS OTP:
-  const FIREBASE_CONFIG = {
-    apiKey: "", // Leave blank for Demo Virtual SMS Mode
-    authDomain: "",
-    projectId: ""
-  };
-
-  let useRealFirebase = false;
-  let firebaseConfirmationResult = null;
-  if (FIREBASE_CONFIG.apiKey && window.firebase) {
-    firebase.initializeApp(FIREBASE_CONFIG);
-    useRealFirebase = true;
-  }
-
-  // Storage Keys
-  const CRED_KEY = 'pos_admin_creds_v2';
-  const CUST_KEY = 'pos_verified_customer_v2';
-  const ORDERS_KEY = 'pos_orders_db_v2';
-  const MENU_KEY = 'pos_menu_db_v2';
-  const BLOCKED_KEY = 'pos_blocked_phones_v2';
+  const CRED_KEY = 'pos_admin_creds_v3';
+  const CUST_KEY = 'pos_customer_profile_v3';
+  const ORDERS_KEY = 'pos_orders_db_v3';
+  const MENU_KEY = 'pos_menu_db_v3';
+  const BLOCKED_KEY = 'pos_blocked_phones_v3';
 
   let isAdmin = false;
   let shopOpen = true;
   let tapCount = 0;
-  let generatedOTP = "";
   let orderType = "Delivery";
   let paymentMethod = "Online / Card";
   let currentCat = "All";
@@ -573,75 +510,28 @@
     updateCustomerUI();
   }
 
-  // ================= CUSTOMER ACCOUNT & OTP =================
+  // ================= CUSTOMER PROFILE & HISTORY =================
   function updateCustomerUI() {
     const cust = getCustomer();
     const btn = document.getElementById('custAccountBtn');
     if (cust) {
-      btn.innerText = `✅ ${cust.name.split(' ')[0]} (${cust.phone})`;
-      document.getElementById('otpSection').style.display = 'none';
-      document.getElementById('deliveryAddressSection').style.display = 'block';
-      document.getElementById('verifiedUserBanner').innerText = `✅ Verified Account: ${cust.name} (${cust.phone})`;
+      btn.innerText = `👤 ${cust.name.split(' ')[0]} (${cust.phone})`;
+      document.getElementById('custNameInput').value = cust.name;
+      document.getElementById('custPhoneInput').value = cust.phone;
       if (cust.area) document.getElementById('addrArea').value = cust.area;
       if (cust.tower) document.getElementById('addrTower').value = cust.tower;
       if (cust.flat) document.getElementById('addrFlat').value = cust.flat;
     } else {
-      btn.innerText = "👤 Sign In / Orders";
-      document.getElementById('otpSection').style.display = 'block';
-      document.getElementById('deliveryAddressSection').style.display = 'none';
+      btn.innerText = "👤 My Orders";
     }
     updateCustomerBanner();
-  }
-
-  function sendMobileOTP() {
-    const name = document.getElementById('regName').value.trim();
-    const phone = normalizePhone(document.getElementById('regPhone').value.trim());
-    if (!name || phone.length < 8) return alert("Enter your Full Name and Mobile Number (e.g. +971501234567)");
-
-    document.getElementById('sentToLabel').innerText = phone;
-
-    if (useRealFirebase) {
-      // Real SMS via Firebase Phone Authentication
-      if (!window.recaptchaVerifier) {
-        window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', { size: 'invisible' });
-      }
-      firebase.auth().signInWithPhoneNumber(phone, window.recaptchaVerifier)
-        .then(res => {
-          firebaseConfirmationResult = res;
-          document.getElementById('otpVerifyBox').style.display = 'block';
-        }).catch(err => alert("SMS Error: " + err.message));
-    } else {
-      // Virtual Mobile SMS Notification (Does NOT print inside checkout box)
-      generatedOTP = String(Math.floor(1000 + Math.random() * 9000));
-      document.getElementById('otpVerifyBox').style.display = 'block';
-      document.getElementById('smsTargetPhone').innerText = phone;
-      document.getElementById('smsCodeDisplay').innerText = generatedOTP;
-      document.getElementById('virtualSmsToast').style.display = 'block';
-    }
-  }
-
-  function verifyMobileOTP() {
-    const code = document.getElementById('otpCodeInput').value.trim();
-    const name = document.getElementById('regName').value.trim();
-    const phone = normalizePhone(document.getElementById('regPhone').value.trim());
-
-    if (useRealFirebase && firebaseConfirmationResult) {
-      firebaseConfirmationResult.confirm(code)
-        .then(() => {
-          saveCustomer({ name, phone, area: "", tower: "", flat: "" });
-        }).catch(() => alert("Invalid SMS OTP code!"));
-    } else {
-      if (code !== generatedOTP) return alert("Incorrect OTP code! Check your SMS notification.");
-      document.getElementById('virtualSmsToast').style.display = 'none';
-      saveCustomer({ name, phone, area: "", tower: "", flat: "" });
-    }
   }
 
   function openCustomerAccount() {
     const cust = getCustomer();
     const body = document.getElementById('accountModalBody');
     if (!cust) {
-      body.innerHTML = `<p style="font-size:13px; color:var(--muted);">Add an item to cart and verify your mobile number via OTP to create your account and view your 31-day order history.</p>`;
+      body.innerHTML = `<p style="font-size:13px; color:var(--muted);">Place your first order to automatically save your delivery address and view your 31-day order history here.</p>`;
     } else {
       const thirtyOneDaysAgo = Date.now() - (31 * 86400000);
       const myOrders = getOrdersDB().filter(o => normalizePhone(o.phone) === normalizePhone(cust.phone) && o.timestamp >= thirtyOneDaysAgo);
@@ -657,19 +547,18 @@
       `).join('') : `<p style="font-size:12px; color:var(--muted);">No orders in the last 31 days.</p>`;
 
       body.innerHTML = `
-        <div class="verified-tag">✅ Verified Customer Account</div>
         <p style="font-size:13px; margin-bottom:4px;"><strong>Name:</strong> ${cust.name}</p>
         <p style="font-size:13px; margin-bottom:4px;"><strong>Phone:</strong> ${cust.phone}</p>
         <p style="font-size:13px; margin-bottom:12px;"><strong>Saved Address:</strong> ${cust.area ? `${cust.area}, ${cust.tower}, Apt ${cust.flat}` : 'Not saved yet'}</p>
         <h4 style="font-size:13px; color:#93c5fd; margin-bottom:8px;">Last 31 Days Order History (${myOrders.length})</h4>
         ${ordersHtml}
-        <button class="btn-sm btn-danger" style="width:100%; margin-top:8px;" onclick="logoutCustomer()">Logout Account</button>
+        <button class="btn-sm btn-danger" style="width:100%; margin-top:8px;" onclick="clearCustomerProfile()">Clear Saved Profile</button>
       `;
     }
     document.getElementById('accountModal').style.display = 'flex';
   }
 
-  function logoutCustomer() {
+  function clearCustomerProfile() {
     localStorage.removeItem(CUST_KEY);
     closeModal('accountModal');
     updateCustomerUI();
@@ -769,18 +658,22 @@
   }
 
   function submitDirectOrder() {
-    const cust = getCustomer();
-    if (!cust) return alert("Please verify your mobile number via OTP first!");
+    const name = document.getElementById('custNameInput').value.trim();
+    const phone = normalizePhone(document.getElementById('custPhoneInput').value.trim());
+    if (!name || phone.length < 8) return alert("Please enter your Full Name and Mobile Number!");
+
     let fullAddress = "Dine-In Table";
+    let area = "", tower = "", flat = "";
     if (orderType === 'Delivery') {
-      const area = document.getElementById('addrArea').value.trim();
-      const tower = document.getElementById('addrTower').value.trim();
-      const flat = document.getElementById('addrFlat').value.trim();
+      area = document.getElementById('addrArea').value.trim();
+      tower = document.getElementById('addrTower').value.trim();
+      flat = document.getElementById('addrFlat').value.trim();
       if (!area || !tower || !flat) return alert("Please enter Cluster/Area, Tower Name, and Apartment Number!");
       fullAddress = `${area}, ${tower}, Apt ${flat}`;
-      cust.area = area; cust.tower = tower; cust.flat = flat;
-      saveCustomer(cust);
     }
+
+    // Auto-save customer account & address for next orders
+    saveCustomer({ name, phone, area, tower, flat });
 
     const total = cart.reduce((s, c) => s + (c.price * c.qty), 0);
     const db = getOrdersDB();
@@ -788,8 +681,8 @@
       id: "ORD-" + (101 + db.length),
       date: new Date().toLocaleString([], { year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' }),
       timestamp: Date.now(),
-      customer: cust.name,
-      phone: cust.phone,
+      customer: name,
+      phone: phone,
       address: fullAddress,
       notes: document.getElementById('orderNotes').value.trim(),
       type: orderType,
@@ -804,7 +697,7 @@
     cart = [];
     updateCartBar();
     closeModal('checkoutModal');
-    alert(`🎉 Order ${newOrder.id} Sent to Restaurant!`);
+    alert(`🎉 Order ${newOrder.id} Sent Directly to Kitchen! Track status at the top of your screen.`);
   }
 
   // ================= MASTER ADMIN CONTROLS =================
@@ -881,7 +774,6 @@
     const pendingCount = db.filter(o => o.status === 'Pending').length;
     document.getElementById('pendingBadge').innerText = pendingCount;
 
-    // 1. Live Incoming Orders (Shows BLOCKED CUSTOMER Warning Badge if phone is blocked)
     const container = document.getElementById('liveOrdersContainer');
     container.innerHTML = db.map((o, idx) => {
       const blocked = isPhoneBlocked(o.phone);
@@ -912,7 +804,6 @@
       `;
     }).join('');
 
-    // 2. Render CRM & Analytics
     renderCRM();
     renderAdminMenu();
     const thirtyOneDaysAgo = Date.now() - (31 * 86400000);
@@ -929,7 +820,6 @@
     saveOrdersDB(db);
   }
 
-  // ================= ADMIN FULL MENU EDITOR (ADD / DELETE / PRICE +/- / PHOTO / STOCK) =================
   function renderAdminMenu() {
     const menu = getMenuDB();
     const container = document.getElementById('adminMenuContainer');
@@ -1023,7 +913,6 @@
     saveMenuDB(menu);
   }
 
-  // ================= BLOCK / UNBLOCK CUSTOMER SYSTEM =================
   function toggleBlockPhone(phone) {
     const clean = normalizePhone(phone);
     let list = getBlockedList();
@@ -1068,7 +957,6 @@
     }).join('');
   }
 
-  // ================= THERMAL RECEIPT =================
   function openReceipt(idx) {
     const o = getOrdersDB()[idx];
     const blocked = isPhoneBlocked(o.phone);
