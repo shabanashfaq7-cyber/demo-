@@ -24,7 +24,7 @@
     background: linear-gradient(135deg, #064e3b 0%, #0b1120 100%);
     padding: 18px 16px; border-bottom: 1px solid var(--border);
   }
-  .top-bar { max-width: 920px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .top-bar { max-width: 940px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   .brand h1 { font-size: 20px; font-weight: 800; user-select: none; cursor: pointer; }
   .brand p { font-size: 12px; color: #a7f3d0; margin-top: 2px; }
   .header-right { display: flex; align-items: center; gap: 8px; }
@@ -33,21 +33,21 @@
     color: #fff; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer;
   }
   .status-pill {
-    padding: 5px 10px; border-radius: 20px; font-size: 11px; font-weight: 700;
+    padding: 5px 11px; border-radius: 20px; font-size: 11px; font-weight: 700;
     background: rgba(16,185,129,0.2); border: 1px solid var(--primary); color: #34d399;
   }
   .status-pill.closed { background: rgba(239,68,68,0.2); border-color: var(--danger); color: #fca5a5; }
 
   /* Live Customer Order Tracker */
   #liveTrackerBanner {
-    display: none; max-width: 920px; margin: 14px auto 0; padding: 14px 16px;
+    display: none; max-width: 940px; margin: 14px auto 0; padding: 14px 16px;
     background: linear-gradient(90deg, #1e3a8a, #1e293b); border: 1px solid #3b82f6;
     border-radius: 12px; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
   }
   .tracker-status { font-size: 14px; font-weight: 700; color: #93c5fd; }
 
   /* Controls */
-  .controls { max-width: 920px; margin: 16px auto; padding: 0 16px; }
+  .controls { max-width: 940px; margin: 16px auto; padding: 0 16px; }
   .search-box {
     width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border);
     background: var(--card); color: #fff; font-size: 14px; margin-bottom: 12px; outline: none;
@@ -61,7 +61,7 @@
 
   /* ================= FULL ADMIN POS DASHBOARD ================= */
   #adminPanel {
-    display: none; max-width: 920px; margin: 16px auto; padding: 18px;
+    display: none; max-width: 940px; margin: 16px auto; padding: 18px;
     background: #111827; border: 2px solid #3b82f6; border-radius: 16px;
   }
   .admin-header {
@@ -102,8 +102,7 @@
   .badge-accepted { background: #dbeafe; color: #1e40af; }
   .badge-delivered { background: #d1fae5; color: #065f46; }
   .badge-rejected { background: #374151; color: #9ca3af; }
-  .badge-blocked { background: #ef4444; color: #fff; animation: pulse 1.5s infinite; }
-  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
+  .badge-blocked { background: #ef4444; color: #fff; }
 
   .lo-details { font-size: 12px; color: #cbd5e1; line-height: 1.5; margin-bottom: 10px; }
   .lo-actions { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -115,12 +114,22 @@
   .add-dish-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
   .admin-menu-row {
     display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-    background: #1f2937; padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; border: 1px solid #374151;
+    background: #1f2937; padding: 12px; border-radius: 10px; margin-bottom: 8px; border: 1px solid #374151;
   }
-  .admin-thumb { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; background: #0f172a; }
+  .admin-thumb { width: 52px; height: 52px; border-radius: 8px; object-fit: cover; background: #0f172a; }
   .price-stepper { display: inline-flex; align-items: center; background: #111827; border: 1px solid #4b5563; border-radius: 8px; overflow: hidden; }
-  .price-stepper button { background: #374151; color: #fff; border: none; width: 26px; height: 28px; font-weight: bold; cursor: pointer; }
-  .price-stepper input { width: 56px; background: transparent; border: none; color: #fff; text-align: center; font-size: 12px; font-weight: bold; }
+  .price-stepper button { background: #374151; color: #fff; border: none; width: 28px; height: 30px; font-weight: bold; cursor: pointer; }
+  .price-stepper input { width: 60px; background: transparent; border: none; color: #fff; text-align: center; font-size: 13px; font-weight: bold; }
+
+  /* Weekly Schedule Table */
+  .sched-row {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    background: #1f2937; padding: 10px 14px; border-radius: 10px; margin-bottom: 8px; border: 1px solid #374151;
+    font-size: 13px;
+  }
+  .time-input {
+    background: #111827; color: #fff; border: 1px solid #4b5563; padding: 6px 8px; border-radius: 6px; font-size: 12px;
+  }
 
   /* KPIs & CRM Table */
   .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
@@ -135,7 +144,7 @@
 
   /* Customer Menu Grid */
   .menu-grid {
-    max-width: 920px; margin: 0 auto; padding: 0 16px;
+    max-width: 940px; margin: 0 auto; padding: 0 16px;
     display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px;
   }
   .item-card {
@@ -159,7 +168,7 @@
 
   /* Floating Cart Bar */
   .cart-bar {
-    position: fixed; bottom: 14px; left: 14px; right: 14px; max-width: 890px; margin: 0 auto;
+    position: fixed; bottom: 14px; left: 14px; right: 14px; max-width: 910px; margin: 0 auto;
     background: var(--primary); color: #000; padding: 14px 18px; border-radius: 14px;
     display: flex; justify-content: space-between; align-items: center;
     box-shadow: 0 10px 25px rgba(0,0,0,0.6); cursor: pointer; z-index: 50;
@@ -177,7 +186,7 @@
     padding: 20px; max-height: 92vh; overflow-y: auto; border-top: 1px solid var(--border);
   }
   .box-modal {
-    background: var(--card); width: 100%; max-width: 420px; border-radius: 16px;
+    background: var(--card); width: 100%; max-width: 440px; border-radius: 16px;
     padding: 22px; border: 1px solid var(--border);
   }
   .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
@@ -221,10 +230,10 @@
   <div class="top-bar">
     <div class="brand">
       <h1 onclick="secretTap()">🔥 JLT Artisan Grill & Cafe</h1>
-      <p>Direct Online Ordering • Cluster D, JLT Dubai</p>
+      <p id="todayHoursLabel">Cluster D, JLT Dubai • Loading hours...</p>
     </div>
     <div class="header-right">
-      <button class="account-btn" id="custAccountBtn" onclick="openCustomerAccount()">👤 My Orders</button>
+      <button class="account-btn" id="custAccountBtn" onclick="openCustomerAccount()">🛍️ My Orders</button>
       <span class="status-pill" id="shopStatusBadge">● OPEN</span>
     </div>
   </div>
@@ -246,15 +255,15 @@
       <small id="adminLoggedLabel" style="color:var(--muted);">Logged in as: admin</small>
     </div>
     <div style="display:flex; gap:8px;">
-      <button class="btn-sm btn-warn" id="shopToggleBtn" onclick="toggleShopStatus()">Pause Store</button>
       <button class="btn-sm btn-danger" onclick="lockAdmin()">Logout</button>
     </div>
   </div>
 
   <div class="admin-tabs">
     <button class="a-tab active" onclick="switchAdminTab('liveOrders', this)">🔔 Incoming Orders (<span id="pendingBadge">0</span>)</button>
-    <button class="a-tab" onclick="switchAdminTab('menuCtrl', this)">🍔 Full Menu Control</button>
-    <button class="a-tab" onclick="switchAdminTab('crm31', this)">🚫 Customers & Block List (31d)</button>
+    <button class="a-tab" onclick="switchAdminTab('menuCtrl', this)">🍔 Edit Menu, Prices & Photos</button>
+    <button class="a-tab" onclick="switchAdminTab('timings', this)">🕒 Weekly Auto-Timings</button>
+    <button class="a-tab" onclick="switchAdminTab('crm31', this)">🚫 Customers & Block List</button>
     <button class="a-tab" onclick="switchAdminTab('analytics', this)">📊 Sales Analytics</button>
     <button class="a-tab" onclick="switchAdminTab('security', this)">🔐 Login Settings</button>
   </div>
@@ -264,10 +273,10 @@
     <div id="liveOrdersContainer"></div>
   </div>
 
-  <!-- TAB 2: COMPLETE MENU CONTROL -->
+  <!-- TAB 2: FULL MENU CONTROL (ADD / REMOVE / PRICE UP-DOWN / PHOTO CHANGE) -->
   <div id="tab-menuCtrl" style="display:none;">
     <div class="add-dish-box">
-      <strong style="font-size:13px; color:#34d399;">➕ Add New Item to Menu</strong>
+      <strong style="font-size:13px; color:#34d399;">➕ Add New Dish to Menu</strong>
       <div class="add-dish-grid">
         <input type="text" class="form-input" id="newItemName" style="margin:0;" placeholder="Dish Name">
         <select class="form-input" id="newItemCat" style="margin:0;">
@@ -278,14 +287,24 @@
         </select>
         <input type="number" class="form-input" id="newItemPrice" style="margin:0;" placeholder="Price (AED)">
         <input type="text" class="form-input" id="newItemImg" style="margin:0;" placeholder="Photo URL (optional)">
-        <button class="btn-sm btn-primary" onclick="adminAddItem()">Add Dish</button>
+        <button class="btn-sm btn-primary" onclick="adminAddItem()">+ Add Dish</button>
       </div>
     </div>
     <input type="file" id="adminPhotoFile" accept="image/*" style="display:none;" onchange="adminHandlePhotoUpload(event)">
     <div id="adminMenuContainer"></div>
   </div>
 
-  <!-- TAB 3: 31-DAY CUSTOMER HISTORY & BLOCK / UNBLOCK SYSTEM -->
+  <!-- TAB 3: WEEKLY AUTO OPEN/CLOSE TIMINGS -->
+  <div id="tab-timings" style="display:none;">
+    <div style="background:#1f2937; padding:14px; border-radius:12px; margin-bottom:12px; border:1px solid #374151;">
+      <strong style="font-size:14px; color:#60a5fa;">🕒 Automatic Weekly Store Hours</strong>
+      <p style="font-size:12px; color:var(--muted); margin-top:4px;">Set opening and closing times for each day of the week. The store automatically opens and closes without manual intervention.</p>
+    </div>
+    <div id="weeklyScheduleContainer"></div>
+    <button class="submit-btn" style="margin-top:8px;" onclick="saveWeeklySchedule()">💾 Save Weekly Schedule</button>
+  </div>
+
+  <!-- TAB 4: CUSTOMER HISTORY & BLOCK / UNBLOCK SYSTEM -->
   <div id="tab-crm31" style="display:none;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
       <div style="display:flex; gap:6px;">
@@ -302,7 +321,7 @@
             <th>Customer & Phone</th>
             <th>Saved Address</th>
             <th>Items & Amount</th>
-            <th>Account Status</th>
+            <th>Status</th>
             <th>Action</th>
           </tr>
         </thead>
@@ -311,7 +330,7 @@
     </div>
   </div>
 
-  <!-- TAB 4: SALES ANALYTICS -->
+  <!-- TAB 5: SALES ANALYTICS -->
   <div id="tab-analytics" style="display:none;">
     <div class="kpi-grid">
       <div class="kpi-card"><span>31-DAY TOTAL REVENUE</span><strong id="kpiTotal">AED 0</strong></div>
@@ -321,7 +340,7 @@
     </div>
   </div>
 
-  <!-- TAB 5: CHANGE ADMIN LOGIN -->
+  <!-- TAB 6: CHANGE ADMIN LOGIN -->
   <div id="tab-security" style="display:none;">
     <div style="max-width:380px; margin:0 auto; background:#1f2937; padding:16px; border-radius:12px;">
       <h4 style="margin-bottom:10px;">Change Owner Username & Password</h4>
@@ -392,11 +411,11 @@
   </div>
 </div>
 
-<!-- Customer Account & 31-Day Order History Modal -->
+<!-- Customer "My Orders" Modal (Clean & Friendly — No 31-Day Text) -->
 <div class="modal" id="accountModal">
   <div class="box-modal" style="max-width:460px;">
     <div class="modal-header">
-      <h3>👤 My Account & 31-Day History</h3>
+      <h3>🛍️ My Orders</h3>
       <button class="close-btn" onclick="closeModal('accountModal')">✕</button>
     </div>
     <div id="accountModalBody"></div>
@@ -440,20 +459,67 @@
 </div>
 
 <script>
-  const CRED_KEY = 'pos_admin_creds_v3';
-  const CUST_KEY = 'pos_customer_profile_v3';
-  const ORDERS_KEY = 'pos_orders_db_v3';
-  const MENU_KEY = 'pos_menu_db_v3';
-  const BLOCKED_KEY = 'pos_blocked_phones_v3';
+  const CRED_KEY = 'pos_admin_creds_v4';
+  const CUST_KEY = 'pos_customer_profile_v4';
+  const ORDERS_KEY = 'pos_orders_db_v4';
+  const MENU_KEY = 'pos_menu_db_v4';
+  const BLOCKED_KEY = 'pos_blocked_phones_v4';
+  const SCHED_KEY = 'pos_weekly_schedule_v4';
+
+  const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
   let isAdmin = false;
-  let shopOpen = true;
   let tapCount = 0;
   let orderType = "Delivery";
   let paymentMethod = "Online / Card";
   let currentCat = "All";
   let cart = [];
   let editingPhotoId = null;
+
+  // Default Weekly Schedule (08:00 to 23:59 open daily, Admin can edit any day)
+  const defaultSchedule = [
+    { day: "Sunday", open: "08:00", close: "23:59", closed: false },
+    { day: "Monday", open: "08:00", close: "23:59", closed: false },
+    { day: "Tuesday", open: "08:00", close: "23:59", closed: false },
+    { day: "Wednesday", open: "08:00", close: "23:59", closed: false },
+    { day: "Thursday", open: "08:00", close: "23:59", closed: false },
+    { day: "Friday", open: "13:00", close: "23:59", closed: false },
+    { day: "Saturday", open: "08:00", close: "23:59", closed: false }
+  ];
+
+  function getScheduleDB() {
+    const s = localStorage.getItem(SCHED_KEY);
+    if (s) return JSON.parse(s);
+    localStorage.setItem(SCHED_KEY, JSON.stringify(defaultSchedule));
+    return defaultSchedule;
+  }
+
+  function isStoreCurrentlyOpen() {
+    const sched = getScheduleDB();
+    const now = new Date();
+    const todayObj = sched[now.getDay()];
+    const hoursLabel = document.getElementById('todayHoursLabel');
+    const badge = document.getElementById('shopStatusBadge');
+
+    if (todayObj.closed) {
+      hoursLabel.innerText = `Cluster D, JLT Dubai • Closed Today (${todayObj.day})`;
+      badge.innerText = "● CLOSED TODAY";
+      badge.classList.add('closed');
+      return false;
+    }
+
+    hoursLabel.innerText = `Cluster D, JLT Dubai • Today: ${todayObj.open} – ${todayObj.close}`;
+    const currentMins = now.getHours() * 60 + now.getMinutes();
+    const [oh, om] = todayObj.open.split(':').map(Number);
+    const [ch, cm] = todayObj.close.split(':').map(Number);
+    const openMins = oh * 60 + om;
+    const closeMins = ch * 60 + cm;
+
+    const openNow = currentMins >= openMins && currentMins <= closeMins;
+    badge.innerText = openNow ? "● OPEN NOW" : "● CLOSED NOW";
+    badge.classList.toggle('closed', !openNow);
+    return openNow;
+  }
 
   const defaultMenu = [
     { id: 1, name: "Truffle Wagyu Smash Burger", cat: "Burgers", img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80", tag: "Bestseller", desc: "Double Wagyu patty, aged cheddar, caramelized onions & truffle mayo.", price: 44, inStock: true },
@@ -510,19 +576,19 @@
     updateCustomerUI();
   }
 
-  // ================= CUSTOMER PROFILE & HISTORY =================
+  // ================= CUSTOMER PROFILE & CLEAN "MY ORDERS" =================
   function updateCustomerUI() {
     const cust = getCustomer();
     const btn = document.getElementById('custAccountBtn');
     if (cust) {
-      btn.innerText = `👤 ${cust.name.split(' ')[0]} (${cust.phone})`;
+      btn.innerText = `🛍️ My Orders (${cust.name.split(' ')[0]})`;
       document.getElementById('custNameInput').value = cust.name;
       document.getElementById('custPhoneInput').value = cust.phone;
       if (cust.area) document.getElementById('addrArea').value = cust.area;
       if (cust.tower) document.getElementById('addrTower').value = cust.tower;
       if (cust.flat) document.getElementById('addrFlat').value = cust.flat;
     } else {
-      btn.innerText = "👤 My Orders";
+      btn.innerText = "🛍️ My Orders";
     }
     updateCustomerBanner();
   }
@@ -531,37 +597,46 @@
     const cust = getCustomer();
     const body = document.getElementById('accountModalBody');
     if (!cust) {
-      body.innerHTML = `<p style="font-size:13px; color:var(--muted);">Place your first order to automatically save your delivery address and view your 31-day order history here.</p>`;
-    } else {
-      const thirtyOneDaysAgo = Date.now() - (31 * 86400000);
-      const myOrders = getOrdersDB().filter(o => normalizePhone(o.phone) === normalizePhone(cust.phone) && o.timestamp >= thirtyOneDaysAgo);
-      let ordersHtml = myOrders.length ? myOrders.map(o => `
-        <div style="background:#0f172a; padding:10px; border-radius:8px; margin-bottom:8px; font-size:12px;">
-          <div style="display:flex; justify-content:space-between; font-weight:bold;">
-            <span>${o.id} (${o.date})</span>
-            <span style="color:#34d399;">${o.status}</span>
-          </div>
-          <div style="color:#cbd5e1; margin:4px 0;">${o.items.map(i => `${i.qty}x ${i.name}`).join(', ')}</div>
-          <div style="color:var(--muted);">Address: ${o.address} • Total: AED ${o.total}</div>
-        </div>
-      `).join('') : `<p style="font-size:12px; color:var(--muted);">No orders in the last 31 days.</p>`;
-
       body.innerHTML = `
-        <p style="font-size:13px; margin-bottom:4px;"><strong>Name:</strong> ${cust.name}</p>
-        <p style="font-size:13px; margin-bottom:4px;"><strong>Phone:</strong> ${cust.phone}</p>
-        <p style="font-size:13px; margin-bottom:12px;"><strong>Saved Address:</strong> ${cust.area ? `${cust.area}, ${cust.tower}, Apt ${cust.flat}` : 'Not saved yet'}</p>
-        <h4 style="font-size:13px; color:#93c5fd; margin-bottom:8px;">Last 31 Days Order History (${myOrders.length})</h4>
-        ${ordersHtml}
-        <button class="btn-sm btn-danger" style="width:100%; margin-top:8px;" onclick="clearCustomerProfile()">Clear Saved Profile</button>
+        <div style="text-align:center; padding:18px 8px;">
+          <div style="font-size:36px; margin-bottom:8px;">🍽️</div>
+          <h4 style="font-size:15px; margin-bottom:6px; color:#fff;">You haven't placed any orders yet!</h4>
+          <p style="font-size:13px; color:var(--muted); line-height:1.5;">
+            Explore our menu, add your favorite dishes to the cart, and place your first order. Your past orders and delivery details will appear right here.
+          </p>
+        </div>
       `;
+    } else {
+      const myOrders = getOrdersDB().filter(o => normalizePhone(o.phone) === normalizePhone(cust.phone));
+      if (!myOrders.length) {
+        body.innerHTML = `
+          <div style="text-align:center; padding:18px 8px;">
+            <div style="font-size:36px; margin-bottom:8px;">🍽️</div>
+            <h4 style="font-size:15px; margin-bottom:6px; color:#fff;">You haven't placed any orders yet!</h4>
+            <p style="font-size:13px; color:var(--muted);">Your placed orders will show up right here.</p>
+          </div>
+        `;
+      } else {
+        let ordersHtml = myOrders.map(o => `
+          <div style="background:#0f172a; padding:12px; border-radius:10px; margin-bottom:8px; font-size:12px; border:1px solid #283548;">
+            <div style="display:flex; justify-content:space-between; font-weight:bold; margin-bottom:4px;">
+              <span>${o.id} • ${o.date}</span>
+              <span style="color:#34d399;">${o.status}</span>
+            </div>
+            <div style="color:#e2e8f0; margin-bottom:4px;">${o.items.map(i => `${i.qty}x ${i.name}`).join(', ')}</div>
+            <div style="color:var(--muted);">📍 ${o.address} • <strong>AED ${o.total}</strong></div>
+          </div>
+        `).join('');
+
+        body.innerHTML = `
+          <div style="margin-bottom:10px; font-size:13px; color:#cbd5e1;">
+            <strong>${cust.name}</strong> (${cust.phone})
+          </div>
+          ${ordersHtml}
+        `;
+      }
     }
     document.getElementById('accountModal').style.display = 'flex';
-  }
-
-  function clearCustomerProfile() {
-    localStorage.removeItem(CUST_KEY);
-    closeModal('accountModal');
-    updateCustomerUI();
   }
 
   function updateCustomerBanner() {
@@ -588,13 +663,14 @@
   }
 
   function renderMenu() {
+    const storeOpen = isStoreCurrentlyOpen();
     const q = document.getElementById('searchInput').value.toLowerCase();
     const grid = document.getElementById('menuGrid');
     const menu = getMenuDB();
     grid.innerHTML = "";
 
     menu.filter(i => (currentCat === "All" || i.cat === currentCat) && i.name.toLowerCase().includes(q)).forEach(item => {
-      const canOrder = item.inStock && shopOpen;
+      const canOrder = item.inStock && storeOpen;
       grid.innerHTML += `
         <div class="item-card ${item.inStock ? '' : 'sold-out'}">
           <div class="item-img-wrap">
@@ -606,7 +682,7 @@
             <div class="item-bottom">
               <span class="price">AED ${item.price}</span>
               <button class="add-btn" ${canOrder ? '' : 'disabled'} onclick="addToCart(${item.id})">
-                ${!shopOpen ? 'Store Closed' : (item.inStock ? '+ Add to Order' : 'Sold Out')}
+                ${!storeOpen ? 'Closed Now' : (item.inStock ? '+ Add to Order' : 'Sold Out')}
               </button>
             </div>
           </div>
@@ -616,6 +692,7 @@
   }
 
   function addToCart(id) {
+    if (!isStoreCurrentlyOpen()) return alert("Sorry, the restaurant is currently closed based on scheduled hours.");
     const item = getMenuDB().find(i => i.id === id);
     const ex = cart.find(c => c.id === id);
     if (ex) ex.qty++;
@@ -658,6 +735,7 @@
   }
 
   function submitDirectOrder() {
+    if (!isStoreCurrentlyOpen()) return alert("Sorry, store is currently closed!");
     const name = document.getElementById('custNameInput').value.trim();
     const phone = normalizePhone(document.getElementById('custPhoneInput').value.trim());
     if (!name || phone.length < 8) return alert("Please enter your Full Name and Mobile Number!");
@@ -672,7 +750,6 @@
       fullAddress = `${area}, ${tower}, Apt ${flat}`;
     }
 
-    // Auto-save customer account & address for next orders
     saveCustomer({ name, phone, area, tower, flat });
 
     const total = cart.reduce((s, c) => s + (c.price * c.qty), 0);
@@ -729,6 +806,7 @@
       document.getElementById('adminPanel').style.display = 'block';
       document.getElementById('adminLoggedLabel').innerText = `Logged in as: ${creds.username}`;
       refreshAdminUI();
+      renderWeeklySchedule();
     } else {
       alert("Invalid Admin Credentials!");
     }
@@ -737,16 +815,6 @@
   function lockAdmin() {
     isAdmin = false;
     document.getElementById('adminPanel').style.display = 'none';
-  }
-
-  function toggleShopStatus() {
-    shopOpen = !shopOpen;
-    const badge = document.getElementById('shopStatusBadge');
-    const btn = document.getElementById('shopToggleBtn');
-    badge.innerText = shopOpen ? "● OPEN" : "● CLOSED";
-    badge.classList.toggle('closed', !shopOpen);
-    btn.innerText = shopOpen ? "Pause Store" : "Open Store";
-    renderMenu();
   }
 
   function saveNewAdminCreds() {
@@ -763,12 +831,52 @@
   function switchAdminTab(tab, btn) {
     document.querySelectorAll('.a-tab').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
-    ['liveOrders', 'menuCtrl', 'crm31', 'analytics', 'security'].forEach(t => {
+    ['liveOrders', 'menuCtrl', 'timings', 'crm31', 'analytics', 'security'].forEach(t => {
       document.getElementById('tab-' + t).style.display = t === tab ? 'block' : 'none';
     });
     if (tab === 'menuCtrl') renderAdminMenu();
+    if (tab === 'timings') renderWeeklySchedule();
   }
 
+  // ================= WEEKLY SCHEDULE EDITOR =================
+  function renderWeeklySchedule() {
+    const sched = getScheduleDB();
+    const container = document.getElementById('weeklyScheduleContainer');
+    container.innerHTML = sched.map((d, idx) => `
+      <div class="sched-row">
+        <strong style="width:100px;">${d.day}</strong>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span>Open:</span>
+          <input type="time" class="time-input" id="open-${idx}" value="${d.open}" ${d.closed ? 'disabled' : ''}>
+          <span>Close:</span>
+          <input type="time" class="time-input" id="close-${idx}" value="${d.close}" ${d.closed ? 'disabled' : ''}>
+          <label style="display:flex; align-items:center; gap:4px; color:#fca5a5; cursor:pointer; margin-left:8px;">
+            <input type="checkbox" id="closed-${idx}" ${d.closed ? 'checked' : ''} onchange="toggleDayClosed(${idx})"> Day Off
+          </label>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function toggleDayClosed(idx) {
+    const isOff = document.getElementById(`closed-${idx}`).checked;
+    document.getElementById(`open-${idx}`).disabled = isOff;
+    document.getElementById(`close-${idx}`).disabled = isOff;
+  }
+
+  function saveWeeklySchedule() {
+    const sched = getScheduleDB();
+    sched.forEach((d, idx) => {
+      d.open = document.getElementById(`open-${idx}`).value || "08:00";
+      d.close = document.getElementById(`close-${idx}`).value || "23:59";
+      d.closed = document.getElementById(`closed-${idx}`).checked;
+    });
+    localStorage.setItem(SCHED_KEY, JSON.stringify(sched));
+    renderMenu();
+    alert("✅ Weekly Store Schedule Saved! Store status updated automatically.");
+  }
+
+  // ================= INCOMING ORDERS & FULL MENU CONTROL =================
   function refreshAdminUI() {
     const db = getOrdersDB();
     const pendingCount = db.filter(o => o.status === 'Pending').length;
@@ -839,11 +947,11 @@
             <input type="number" value="${item.price}" onchange="setExactItemPrice(${item.id}, this.value)">
             <button onclick="adjustItemPrice(${item.id}, 2)">+</button>
           </div>
-          <button class="btn-sm btn-blue" onclick="triggerAdminPhoto(${item.id})">📷 Photo</button>
+          <button class="btn-sm btn-blue" onclick="triggerAdminPhoto(${item.id})">📷 Change Photo</button>
           <button class="btn-sm ${item.inStock ? 'btn-primary' : 'btn-warn'}" onclick="toggleItemStock(${item.id})">
             ${item.inStock ? 'In Stock' : 'Out of Stock'}
           </button>
-          <button class="btn-sm btn-danger" onclick="deleteMenuItem(${item.id})">🗑️ Delete</button>
+          <button class="btn-sm btn-danger" onclick="deleteMenuItem(${item.id})">🗑️ Remove</button>
         </div>
       </div>
     `).join('');
@@ -874,7 +982,7 @@
   }
 
   function deleteMenuItem(id) {
-    if (!confirm("Delete this item from menu?")) return;
+    if (!confirm("Remove this dish from menu?")) return;
     const menu = getMenuDB().filter(i => i.id !== id);
     saveMenuDB(menu);
   }
@@ -982,6 +1090,7 @@
 
   renderMenu();
   updateCustomerUI();
+  setInterval(renderMenu, 60000); // Auto-checks weekly schedule every minute
 </script>
 </body>
 </html>
