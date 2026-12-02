@@ -3,7 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JLT Artisan Grill | Direct Online Ordering & POS</title>
+<title>JLT Artisan Grill | Complete Direct Ordering & Admin POS</title>
+<!-- Firebase SDKs (For Real SMS OTP when configured) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <style>
   :root {
     --primary: #10b981;
@@ -24,7 +27,7 @@
     background: linear-gradient(135deg, #064e3b 0%, #0b1120 100%);
     padding: 18px 16px; border-bottom: 1px solid var(--border);
   }
-  .top-bar { max-width: 880px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .top-bar { max-width: 920px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   .brand h1 { font-size: 20px; font-weight: 800; user-select: none; cursor: pointer; }
   .brand p { font-size: 12px; color: #a7f3d0; margin-top: 2px; }
   .header-right { display: flex; align-items: center; gap: 8px; }
@@ -36,17 +39,18 @@
     padding: 5px 10px; border-radius: 20px; font-size: 11px; font-weight: 700;
     background: rgba(16,185,129,0.2); border: 1px solid var(--primary); color: #34d399;
   }
+  .status-pill.closed { background: rgba(239,68,68,0.2); border-color: var(--danger); color: #fca5a5; }
 
-  /* Live Customer Order Tracker Banner */
+  /* Live Customer Order Tracker */
   #liveTrackerBanner {
-    display: none; max-width: 880px; margin: 14px auto 0; padding: 14px 16px;
+    display: none; max-width: 920px; margin: 14px auto 0; padding: 14px 16px;
     background: linear-gradient(90deg, #1e3a8a, #1e293b); border: 1px solid #3b82f6;
     border-radius: 12px; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
   }
   .tracker-status { font-size: 14px; font-weight: 700; color: #93c5fd; }
 
   /* Controls */
-  .controls { max-width: 880px; margin: 16px auto; padding: 0 16px; }
+  .controls { max-width: 920px; margin: 16px auto; padding: 0 16px; }
   .search-box {
     width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border);
     background: var(--card); color: #fff; font-size: 14px; margin-bottom: 12px; outline: none;
@@ -58,9 +62,9 @@
   }
   .cat-btn.active { background: var(--primary); color: #000; border-color: var(--primary); }
 
-  /* ================= ADMIN POS DASHBOARD ================= */
+  /* ================= FULL ADMIN POS DASHBOARD ================= */
   #adminPanel {
-    display: none; max-width: 880px; margin: 16px auto; padding: 18px;
+    display: none; max-width: 920px; margin: 16px auto; padding: 18px;
     background: #111827; border: 2px solid #3b82f6; border-radius: 16px;
   }
   .admin-header {
@@ -68,11 +72,12 @@
     padding-bottom: 14px; border-bottom: 1px solid #374151; margin-bottom: 14px;
   }
   .admin-header h2 { font-size: 17px; color: #60a5fa; }
-  .btn-sm { padding: 7px 12px; border-radius: 8px; border: none; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .btn-sm { padding: 7px 11px; border-radius: 8px; border: none; font-size: 12px; font-weight: 700; cursor: pointer; }
   .btn-danger { background: var(--danger); color: #fff; }
   .btn-warn { background: var(--warn); color: #000; }
   .btn-primary { background: var(--primary); color: #000; }
   .btn-blue { background: var(--accent); color: #fff; }
+  .btn-dark { background: #374151; color: #fff; }
 
   .admin-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
   .a-tab {
@@ -81,23 +86,46 @@
   }
   .a-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-  /* Live Incoming Order Card */
+  /* Incoming Orders & Blocked Alert */
   .live-order-card {
     background: #1f2937; padding: 14px; border-radius: 12px; margin-bottom: 12px;
     border-left: 5px solid var(--warn);
   }
+  .live-order-card.blocked-order {
+    border: 2px solid var(--danger);
+    border-left: 6px solid var(--danger);
+    background: #2a1215;
+  }
   .live-order-card.accepted { border-left-color: var(--accent); }
   .live-order-card.delivered { border-left-color: var(--primary); }
-  .live-order-card.rejected { border-left-color: var(--danger); opacity: 0.6; }
+  .live-order-card.rejected { border-left-color: #4b5563; opacity: 0.6; }
   .lo-top { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
   .lo-badge { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; text-transform: uppercase; }
   .badge-pending { background: #fef3c7; color: #92400e; }
   .badge-accepted { background: #dbeafe; color: #1e40af; }
   .badge-delivered { background: #d1fae5; color: #065f46; }
+  .badge-rejected { background: #374151; color: #9ca3af; }
+  .badge-blocked { background: #ef4444; color: #fff; animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
+
   .lo-details { font-size: 12px; color: #cbd5e1; line-height: 1.5; margin-bottom: 10px; }
   .lo-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
-  /* KPIs & CRM */
+  /* Admin Menu Manager */
+  .add-dish-box {
+    background: #1f2937; padding: 14px; border-radius: 12px; margin-bottom: 14px; border: 1px solid #374151;
+  }
+  .add-dish-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
+  .admin-menu-row {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    background: #1f2937; padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; border: 1px solid #374151;
+  }
+  .admin-thumb { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; background: #0f172a; }
+  .price-stepper { display: inline-flex; align-items: center; background: #111827; border: 1px solid #4b5563; border-radius: 8px; overflow: hidden; }
+  .price-stepper button { background: #374151; color: #fff; border: none; width: 26px; height: 28px; font-weight: bold; cursor: pointer; }
+  .price-stepper input { width: 56px; background: transparent; border: none; color: #fff; text-align: center; font-size: 12px; font-weight: bold; }
+
+  /* KPIs & CRM Table */
   .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
   .kpi-card { background: #1f2937; padding: 14px; border-radius: 12px; border: 1px solid #374151; }
   .kpi-card span { font-size: 11px; color: var(--muted); display: block; margin-bottom: 4px; }
@@ -108,15 +136,16 @@
   table.crm-table th, table.crm-table td { padding: 10px; border-bottom: 1px solid #374151; }
   table.crm-table th { background: #1f2937; color: #93c5fd; }
 
-  /* Menu Grid */
+  /* Customer Menu Grid */
   .menu-grid {
-    max-width: 880px; margin: 0 auto; padding: 0 16px;
+    max-width: 920px; margin: 0 auto; padding: 0 16px;
     display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px;
   }
   .item-card {
     background: var(--card); border: 1px solid var(--border); border-radius: 16px;
     overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
   }
+  .item-card.sold-out { opacity: 0.55; }
   .item-img-wrap { position: relative; width: 100%; height: 170px; background: #0f172a; }
   .item-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
   .tag-badge {
@@ -129,10 +158,11 @@
   .item-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
   .price { font-size: 17px; font-weight: 800; color: var(--primary); }
   .add-btn { background: var(--primary); color: #000; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  .add-btn:disabled { background: #475569; color: #94a3b8; cursor: not-allowed; }
 
   /* Floating Cart Bar */
   .cart-bar {
-    position: fixed; bottom: 14px; left: 14px; right: 14px; max-width: 850px; margin: 0 auto;
+    position: fixed; bottom: 14px; left: 14px; right: 14px; max-width: 890px; margin: 0 auto;
     background: var(--primary); color: #000; padding: 14px 18px; border-radius: 14px;
     display: flex; justify-content: space-between; align-items: center;
     box-shadow: 0 10px 25px rgba(0,0,0,0.6); cursor: pointer; z-index: 50;
@@ -150,7 +180,7 @@
     padding: 20px; max-height: 92vh; overflow-y: auto; border-top: 1px solid var(--border);
   }
   .box-modal {
-    background: var(--card); width: 100%; max-width: 400px; border-radius: 16px;
+    background: var(--card); width: 100%; max-width: 420px; border-radius: 16px;
     padding: 22px; border: 1px solid var(--border);
   }
   .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
@@ -175,7 +205,14 @@
     color: #34d399; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; margin-bottom: 10px;
   }
 
-  /* Thermal Receipt Print View */
+  /* Virtual Phone SMS Popup (Only for Demo Mode when Firebase keys are empty) */
+  #virtualSmsToast {
+    display: none; position: fixed; top: 16px; right: 16px; z-index: 9999;
+    background: #1e293b; border: 2px solid #3b82f6; border-radius: 14px;
+    padding: 14px 16px; max-width: 310px; box-shadow: 0 15px 35px rgba(0,0,0,0.7);
+  }
+
+  /* Thermal Receipt */
   #receiptModal .receipt-paper {
     background: #fff; color: #000; padding: 20px; border-radius: 8px;
     font-family: 'Courier New', monospace; font-size: 13px; max-width: 340px; margin: 0 auto;
@@ -194,6 +231,17 @@
 </head>
 <body>
 
+<!-- Virtual SMS Inbox Notification (For Demo Testing without SMS API cost) -->
+<div id="virtualSmsToast">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+    <strong style="font-size:12px; color:#60a5fa;">📲 MESSAGES • <span id="smsTargetPhone"></span></strong>
+    <button onclick="document.getElementById('virtualSmsToast').style.display='none'" style="background:none; border:none; color:#94a3b8; cursor:pointer;">✕</button>
+  </div>
+  <p style="font-size:12px; color:#e2e8f0; line-height:1.4;">
+    Your JLT Artisan Grill verification code is <strong style="font-size:15px; color:#34d399;" id="smsCodeDisplay"></strong>. Do not share this code.
+  </p>
+</div>
+
 <header>
   <div class="top-bar">
     <div class="brand">
@@ -202,60 +250,85 @@
     </div>
     <div class="header-right">
       <button class="account-btn" id="custAccountBtn" onclick="openCustomerAccount()">👤 Sign In / Orders</button>
-      <span class="status-pill">● OPEN</span>
+      <span class="status-pill" id="shopStatusBadge">● OPEN</span>
     </div>
   </div>
 
-  <!-- Live Order Tracking Banner for Customer -->
   <div id="liveTrackerBanner">
     <div>
       <span style="font-size:11px; color:#cbd5e1;">ACTIVE ORDER TRACKING</span>
-      <div class="tracker-status" id="trackerStatusText">Order #ORD-105 • Waiting for Restaurant Acceptance...</div>
+      <div class="tracker-status" id="trackerStatusText">Order Placed • Waiting for Kitchen...</div>
     </div>
     <button class="btn-sm btn-blue" onclick="openCustomerAccount()">View My Orders</button>
   </div>
 </header>
 
-<!-- ================= ADMIN / KITCHEN LIVE POS DASHBOARD ================= -->
+<!-- ================= COMPLETE ADMIN / KITCHEN POS DASHBOARD ================= -->
 <div id="adminPanel">
   <div class="admin-header">
     <div>
-      <h2>🖥️ Kitchen & Store Manager POS (Live)</h2>
-      <small id="adminLoggedLabel">Logged in as: admin</small>
+      <h2>🖥️ Master Store & Kitchen POS Control</h2>
+      <small id="adminLoggedLabel" style="color:var(--muted);">Logged in as: admin</small>
     </div>
     <div style="display:flex; gap:8px;">
+      <button class="btn-sm btn-warn" id="shopToggleBtn" onclick="toggleShopStatus()">Pause Store</button>
       <button class="btn-sm btn-danger" onclick="lockAdmin()">Logout</button>
     </div>
   </div>
 
   <div class="admin-tabs">
     <button class="a-tab active" onclick="switchAdminTab('liveOrders', this)">🔔 Incoming Orders (<span id="pendingBadge">0</span>)</button>
-    <button class="a-tab" onclick="switchAdminTab('crm31', this)">👥 31-Day Customer History</button>
+    <button class="a-tab" onclick="switchAdminTab('menuCtrl', this)">🍔 Full Menu Control</button>
+    <button class="a-tab" onclick="switchAdminTab('crm31', this)">🚫 Customers & Block List (31d)</button>
     <button class="a-tab" onclick="switchAdminTab('analytics', this)">📊 Sales Analytics</button>
-    <button class="a-tab" onclick="switchAdminTab('security', this)">🔐 Change Login</button>
+    <button class="a-tab" onclick="switchAdminTab('security', this)">🔐 Login Settings</button>
   </div>
 
-  <!-- TAB 1: LIVE INCOMING ORDERS + ACCEPT + PRINT RECEIPT -->
+  <!-- TAB 1: INCOMING ORDERS (WITH BLOCKED WARNING & MANUAL ACCEPT/REJECT) -->
   <div id="tab-liveOrders">
     <div id="liveOrdersContainer"></div>
   </div>
 
-  <!-- TAB 2: 31+ DAYS CUSTOMER & ORDER HISTORY -->
+  <!-- TAB 2: COMPLETE MENU CONTROL (ADD, DELETE, PRICE +/-, PHOTO, STOCK) -->
+  <div id="tab-menuCtrl" style="display:none;">
+    <div class="add-dish-box">
+      <strong style="font-size:13px; color:#34d399;">➕ Add New Item to Menu</strong>
+      <div class="add-dish-grid">
+        <input type="text" class="form-input" id="newItemName" style="margin:0;" placeholder="Dish Name">
+        <select class="form-input" id="newItemCat" style="margin:0;">
+          <option value="Burgers">Burgers</option>
+          <option value="Grills">Grills</option>
+          <option value="Coffee">Coffee</option>
+          <option value="Desserts">Desserts</option>
+        </select>
+        <input type="number" class="form-input" id="newItemPrice" style="margin:0;" placeholder="Price (AED)">
+        <input type="text" class="form-input" id="newItemImg" style="margin:0;" placeholder="Photo URL (optional)">
+        <button class="btn-sm btn-primary" onclick="adminAddItem()">Add Dish</button>
+      </div>
+    </div>
+    <input type="file" id="adminPhotoFile" accept="image/*" style="display:none;" onchange="adminHandlePhotoUpload(event)">
+    <div id="adminMenuContainer"></div>
+  </div>
+
+  <!-- TAB 3: 31-DAY CUSTOMER HISTORY & BLOCK / UNBLOCK SYSTEM -->
   <div id="tab-crm31" style="display:none;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
-      <h4 style="font-size:14px; color:#93c5fd;">Verified Customers & Last 31 Days Order Log</h4>
-      <input type="text" class="form-input" id="crmSearch" style="width:220px; margin:0;" placeholder="Search phone or name..." oninput="renderCRM()">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+      <div style="display:flex; gap:6px;">
+        <input type="text" class="form-input" id="manualBlockPhone" style="width:190px; margin:0;" placeholder="Block phone (+97150...)">
+        <button class="btn-sm btn-danger" onclick="manualBlockNumber()">🚫 Block Number</button>
+      </div>
+      <input type="text" class="form-input" id="crmSearch" style="width:210px; margin:0;" placeholder="🔍 Search name or phone..." oninput="renderCRM()">
     </div>
     <div class="crm-table-wrap">
       <table class="crm-table">
         <thead>
           <tr>
             <th>Date & Time</th>
-            <th>Verified Customer</th>
-            <th>Saved Delivery Address</th>
-            <th>Items Ordered</th>
-            <th>Amount & Mode</th>
-            <th>Status</th>
+            <th>Customer & Phone</th>
+            <th>Saved Address</th>
+            <th>Items & Amount</th>
+            <th>Account Status</th>
+            <th>Action</th>
           </tr>
         </thead>
         <tbody id="crmTableBody"></tbody>
@@ -263,24 +336,24 @@
     </div>
   </div>
 
-  <!-- TAB 3: SALES ANALYTICS -->
+  <!-- TAB 4: SALES ANALYTICS -->
   <div id="tab-analytics" style="display:none;">
     <div class="kpi-grid">
       <div class="kpi-card"><span>31-DAY TOTAL REVENUE</span><strong id="kpiTotal">AED 0</strong></div>
       <div class="kpi-card"><span>ONLINE / CARD PAID</span><strong id="kpiOnline" style="color:#60a5fa;">AED 0</strong></div>
       <div class="kpi-card"><span>CASH ON DELIVERY</span><strong id="kpiCash" style="color:#34d399;">AED 0</strong></div>
-      <div class="kpi-card"><span>VERIFIED CUSTOMERS</span><strong id="kpiCustCount">0</strong></div>
+      <div class="kpi-card"><span>BLOCKED NUMBERS</span><strong id="kpiBlockedCount" style="color:#ef4444;">0</strong></div>
     </div>
   </div>
 
-  <!-- TAB 4: CHANGE USERNAME & PASSWORD -->
+  <!-- TAB 5: CHANGE ADMIN LOGIN -->
   <div id="tab-security" style="display:none;">
     <div style="max-width:380px; margin:0 auto; background:#1f2937; padding:16px; border-radius:12px;">
       <h4 style="margin-bottom:10px;">Change Owner Username & Password</h4>
       <input type="password" class="form-input" id="secCurrPass" placeholder="Current Password">
       <input type="text" class="form-input" id="secNewUser" placeholder="New Username">
       <input type="password" class="form-input" id="secNewPass" placeholder="New Password">
-      <button class="submit-btn" onclick="saveNewAdminCreds()">Update Credentials</button>
+      <button class="submit-btn" onclick="saveNewAdminCreds()">Save New Login</button>
     </div>
   </div>
 </div>
@@ -293,6 +366,7 @@
     <button class="cat-btn" onclick="setCat('Burgers', this)">🍔 Burgers</button>
     <button class="cat-btn" onclick="setCat('Grills', this)">🍗 Charcoal Grills</button>
     <button class="cat-btn" onclick="setCat('Coffee', this)">☕ Specialty Coffee</button>
+    <button class="cat-btn" onclick="setCat('Desserts', this)">🍰 Desserts</button>
   </div>
 </div>
 
@@ -304,7 +378,7 @@
   <div class="view-cart-btn">Checkout & Order ➤</div>
 </div>
 
-<!-- ================= DIRECT CHECKOUT MODAL (WITH OTP VERIFICATION) ================= -->
+<!-- ================= DIRECT CHECKOUT MODAL ================= -->
 <div class="modal bottom-sheet" id="checkoutModal">
   <div class="modal-content">
     <div class="modal-header">
@@ -314,27 +388,28 @@
 
     <div id="cartItemsList" style="margin-bottom:12px;"></div>
 
-    <!-- Step 1: Phone OTP Verification (If not logged in) -->
+    <!-- Step 1: Phone OTP Verification -->
     <div id="otpSection" style="background:#0f172a; padding:14px; border-radius:12px; border:1px solid #334155; margin-bottom:12px;">
-      <h4 style="font-size:14px; margin-bottom:4px; color:#34d399;">📱 Verify Mobile Number (Anti-Spam OTP)</h4>
-      <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Verify once to create your account and save your apartment address.</p>
+      <h4 style="font-size:14px; margin-bottom:4px; color:#34d399;">📱 Mobile OTP Verification</h4>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">An OTP code will be sent to your mobile number to verify your account.</p>
       
       <input type="text" class="form-input" id="regName" placeholder="Full Name (e.g. Muhammad Ali)">
       <div style="display:flex; gap:8px;">
-        <input type="tel" class="form-input" id="regPhone" style="margin:0;" placeholder="+971 50 123 4567">
-        <button class="btn-sm btn-blue" style="white-space:nowrap;" onclick="sendDemoOTP()">Send OTP</button>
+        <input type="tel" class="form-input" id="regPhone" style="margin:0;" placeholder="+971501234567">
+        <button class="btn-sm btn-blue" id="sendOtpBtn" style="white-space:nowrap;" onclick="sendMobileOTP()">Send OTP</button>
       </div>
+      <div id="recaptcha-container" style="margin-top:6px;"></div>
 
       <div id="otpVerifyBox" style="display:none; margin-top:10px;">
-        <p id="demoOtpHint" style="font-size:12px; color:#fbbf24; margin-bottom:6px;"></p>
+        <p style="font-size:12px; color:#93c5fd; margin-bottom:6px;">Enter the 4-digit OTP sent to <strong id="sentToLabel"></strong>:</p>
         <div style="display:flex; gap:8px;">
-          <input type="text" class="form-input" id="otpCodeInput" style="margin:0; text-align:center; letter-spacing:4px;" placeholder="4-Digit OTP">
-          <button class="btn-sm btn-primary" onclick="verifyCustomerOTP()">Verify & Login</button>
+          <input type="text" class="form-input" id="otpCodeInput" style="margin:0; text-align:center; letter-spacing:4px;" placeholder="OTP Code">
+          <button class="btn-sm btn-primary" onclick="verifyMobileOTP()">Verify & Continue</button>
         </div>
       </div>
     </div>
 
-    <!-- Step 2: Verified Address & Direct Order Form -->
+    <!-- Step 2: Verified Address & Direct Order -->
     <div id="deliveryAddressSection" style="display:none;">
       <div class="verified-tag" id="verifiedUserBanner">✅ Verified Account</div>
       
@@ -350,7 +425,7 @@
           <input type="text" class="form-input" id="addrFlat" placeholder="Apartment / Flat No. (e.g. 2405)">
         </div>
       </div>
-      <input type="text" class="form-input" id="orderNotes" placeholder="Delivery/Cooking Notes (e.g. Leave at door / Call on arrival)">
+      <input type="text" class="form-input" id="orderNotes" placeholder="Notes (e.g. Leave at door / Extra spicy)">
 
       <label style="font-size:12px; color:var(--muted);">Payment Method:</label>
       <div class="pill-group">
@@ -363,7 +438,7 @@
   </div>
 </div>
 
-<!-- ================= CUSTOMER ACCOUNT & 31-DAY HISTORY MODAL ================= -->
+<!-- Customer Account Modal -->
 <div class="modal" id="accountModal">
   <div class="box-modal" style="max-width:460px;">
     <div class="modal-header">
@@ -374,7 +449,7 @@
   </div>
 </div>
 
-<!-- ================= ADMIN LOGIN MODAL ================= -->
+<!-- Admin Login Modal -->
 <div class="modal" id="adminLoginModal">
   <div class="box-modal">
     <h3 style="margin-bottom:6px;">🔒 Store Admin / Kitchen Login</h3>
@@ -386,15 +461,13 @@
   </div>
 </div>
 
-<!-- ================= PRINTABLE THERMAL RECEIPT MODAL ================= -->
+<!-- Printable Thermal Receipt Modal -->
 <div class="modal" id="receiptModal">
   <div style="width:100%; max-width:360px;">
     <div class="receipt-paper" id="receiptPrintArea">
       <div class="r-center">
         <strong>JLT ARTISAN GRILL & CAFE</strong><br>
-        Cluster D, Jumeirah Lakes Towers, Dubai<br>
-        TRN: 100482910400003<br>
-        Tel: +971 4 555 0192
+        Cluster D, JLT Dubai • Tel: +971 4 555 0192
       </div>
       <div class="r-line"></div>
       <div id="receiptMeta"></div>
@@ -403,10 +476,7 @@
       <div class="r-line"></div>
       <div id="receiptTotals"></div>
       <div class="r-line"></div>
-      <div class="r-center" style="font-size:11px; margin-top:6px;">
-        Thank you for ordering directly with us!<br>
-        *** KITCHEN & DELIVERY COPY ***
-      </div>
+      <div class="r-center" style="font-size:11px; margin-top:6px;">Thank you for ordering directly!</div>
     </div>
     <div class="no-print" style="display:flex; gap:8px; margin-top:12px;">
       <button class="submit-btn" onclick="window.print()">🖨️ Print Bill / Save PDF</button>
@@ -416,39 +486,78 @@
 </div>
 
 <script>
+  // ================= OPTIONAL REAL FIREBASE PHONE AUTH CONFIG =================
+  // Paste your Firebase Web App config here to enable 100% real carrier SMS OTP:
+  const FIREBASE_CONFIG = {
+    apiKey: "", // Leave blank for Demo Virtual SMS Mode
+    authDomain: "",
+    projectId: ""
+  };
+
+  let useRealFirebase = false;
+  let firebaseConfirmationResult = null;
+  if (FIREBASE_CONFIG.apiKey && window.firebase) {
+    firebase.initializeApp(FIREBASE_CONFIG);
+    useRealFirebase = true;
+  }
+
   // Storage Keys
-  const CRED_KEY = 'pos_admin_creds_v1';
-  const CUST_KEY = 'pos_verified_customer_v1';
-  const ORDERS_KEY = 'pos_orders_db_v1';
+  const CRED_KEY = 'pos_admin_creds_v2';
+  const CUST_KEY = 'pos_verified_customer_v2';
+  const ORDERS_KEY = 'pos_orders_db_v2';
+  const MENU_KEY = 'pos_menu_db_v2';
+  const BLOCKED_KEY = 'pos_blocked_phones_v2';
 
   let isAdmin = false;
+  let shopOpen = true;
   let tapCount = 0;
   let generatedOTP = "";
   let orderType = "Delivery";
   let paymentMethod = "Online / Card";
   let currentCat = "All";
   let cart = [];
+  let editingPhotoId = null;
 
-  const menuData = [
-    { id: 1, name: "Truffle Wagyu Smash Burger", cat: "Burgers", img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80", tag: "Bestseller", desc: "Double Wagyu patty, aged cheddar, caramelized onions & truffle mayo.", price: 44 },
-    { id: 2, name: "Crispy Nashville Hot Chicken", cat: "Burgers", img: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=600&q=80", tag: "Spicy", desc: "Buttermilk fried chicken breast, coleslaw, pickles & spicy honey glaze.", price: 36 },
-    { id: 3, name: "Charcoal Mixed Grill Platter", cat: "Grills", img: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=600&q=80", tag: "Chef Special", desc: "Shish tawook, lamb kofta, beef tikka, garlic toum, hummus & warm pita.", price: 68 },
-    { id: 4, name: "Iced Spanish Pistachio Latte", cat: "Coffee", img: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=600&q=80", tag: "Trending", desc: "Double shot specialty Arabica espresso with roasted pistachio cream.", price: 24 }
+  const defaultMenu = [
+    { id: 1, name: "Truffle Wagyu Smash Burger", cat: "Burgers", img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80", tag: "Bestseller", desc: "Double Wagyu patty, aged cheddar, caramelized onions & truffle mayo.", price: 44, inStock: true },
+    { id: 2, name: "Crispy Nashville Hot Chicken", cat: "Burgers", img: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=600&q=80", tag: "Spicy", desc: "Buttermilk fried chicken breast, coleslaw, pickles & spicy honey glaze.", price: 36, inStock: true },
+    { id: 3, name: "Charcoal Mixed Grill Platter", cat: "Grills", img: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=600&q=80", tag: "Chef Special", desc: "Shish tawook, lamb kofta, beef tikka, garlic toum, hummus & warm pita.", price: 68, inStock: true },
+    { id: 4, name: "Iced Spanish Pistachio Latte", cat: "Coffee", img: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=600&q=80", tag: "Trending", desc: "Double shot specialty Arabica espresso with roasted pistachio cream.", price: 24, inStock: true }
   ];
 
-  // Seed initial 31-day orders if empty
+  function getMenuDB() {
+    const s = localStorage.getItem(MENU_KEY);
+    if (s) return JSON.parse(s);
+    localStorage.setItem(MENU_KEY, JSON.stringify(defaultMenu));
+    return defaultMenu;
+  }
+  function saveMenuDB(m) {
+    localStorage.setItem(MENU_KEY, JSON.stringify(m));
+    renderMenu();
+    if (isAdmin) renderAdminMenu();
+  }
+
+  function getBlockedList() {
+    const s = localStorage.getItem(BLOCKED_KEY);
+    return s ? JSON.parse(s) : ["+971509998888"];
+  }
+  function saveBlockedList(list) {
+    localStorage.setItem(BLOCKED_KEY, JSON.stringify(list));
+    if (isAdmin) refreshAdminUI();
+  }
+  function normalizePhone(p) { return p.replace(/\s+/g, ''); }
+  function isPhoneBlocked(p) { return getBlockedList().includes(normalizePhone(p)); }
+
   function getOrdersDB() {
     const saved = localStorage.getItem(ORDERS_KEY);
     if (saved) return JSON.parse(saved);
     const initial = [
       { id: "ORD-104", date: "2026-12-02 12:15 PM", timestamp: Date.now() - 1800000, customer: "Sara Khan", phone: "+971504412890", address: "Cluster D, Lake Terrace, Apt 1804", type: "Delivery", payment: "Online / Card", items: [{name:"Truffle Wagyu Smash Burger", qty:2, price:44}], total: 88, status: "Pending" },
-      { id: "ORD-103", date: "2026-12-01 08:40 PM", timestamp: Date.now() - 86400000, customer: "Omar Farooq", phone: "+971558821034", address: "Cluster Y, JBC 3, Apt 902", type: "Delivery", payment: "Cash", items: [{name:"Charcoal Mixed Grill Platter", qty:1, price:68}, {name:"Iced Spanish Pistachio Latte", qty:1, price:24}], total: 92, status: "Delivered" },
-      { id: "ORD-102", date: "2026-11-24 02:10 PM", timestamp: Date.now() - (8 * 86400000), customer: "Sara Khan", phone: "+971504412890", address: "Cluster D, Lake Terrace, Apt 1804", type: "Delivery", payment: "Online / Card", items: [{name:"Crispy Nashville Hot Chicken", qty:2, price:36}], total: 72, status: "Delivered" }
+      { id: "ORD-103", date: "2026-12-02 11:40 AM", timestamp: Date.now() - 3600000, customer: "Prank Caller", phone: "+971509998888", address: "Cluster J, Unknown Bldg, Apt 101", type: "Delivery", payment: "Cash", items: [{name:"Charcoal Mixed Grill Platter", qty:4, price:68}], total: 272, status: "Pending" }
     ];
     localStorage.setItem(ORDERS_KEY, JSON.stringify(initial));
     return initial;
   }
-
   function saveOrdersDB(db) {
     localStorage.setItem(ORDERS_KEY, JSON.stringify(db));
     if (isAdmin) refreshAdminUI();
@@ -459,7 +568,6 @@
     const c = localStorage.getItem(CUST_KEY);
     return c ? JSON.parse(c) : null;
   }
-
   function saveCustomer(cust) {
     localStorage.setItem(CUST_KEY, JSON.stringify(cust));
     updateCustomerUI();
@@ -473,7 +581,7 @@
       btn.innerText = `✅ ${cust.name.split(' ')[0]} (${cust.phone})`;
       document.getElementById('otpSection').style.display = 'none';
       document.getElementById('deliveryAddressSection').style.display = 'block';
-      document.getElementById('verifiedUserBanner').innerText = `✅ Verified: ${cust.name} (${cust.phone})`;
+      document.getElementById('verifiedUserBanner').innerText = `✅ Verified Account: ${cust.name} (${cust.phone})`;
       if (cust.area) document.getElementById('addrArea').value = cust.area;
       if (cust.tower) document.getElementById('addrTower').value = cust.tower;
       if (cust.flat) document.getElementById('addrFlat').value = cust.flat;
@@ -485,34 +593,58 @@
     updateCustomerBanner();
   }
 
-  function sendDemoOTP() {
+  function sendMobileOTP() {
     const name = document.getElementById('regName').value.trim();
-    const phone = document.getElementById('regPhone').value.trim();
-    if (!name || phone.length < 8) return alert("Please enter your Name and valid Mobile Number!");
-    generatedOTP = String(Math.floor(1000 + Math.random() * 9000));
-    document.getElementById('otpVerifyBox').style.display = 'block';
-    document.getElementById('demoOtpHint').innerText = `📩 Demo SMS Code sent to ${phone}: ${generatedOTP}`;
+    const phone = normalizePhone(document.getElementById('regPhone').value.trim());
+    if (!name || phone.length < 8) return alert("Enter your Full Name and Mobile Number (e.g. +971501234567)");
+
+    document.getElementById('sentToLabel').innerText = phone;
+
+    if (useRealFirebase) {
+      // Real SMS via Firebase Phone Authentication
+      if (!window.recaptchaVerifier) {
+        window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', { size: 'invisible' });
+      }
+      firebase.auth().signInWithPhoneNumber(phone, window.recaptchaVerifier)
+        .then(res => {
+          firebaseConfirmationResult = res;
+          document.getElementById('otpVerifyBox').style.display = 'block';
+        }).catch(err => alert("SMS Error: " + err.message));
+    } else {
+      // Virtual Mobile SMS Notification (Does NOT print inside checkout box)
+      generatedOTP = String(Math.floor(1000 + Math.random() * 9000));
+      document.getElementById('otpVerifyBox').style.display = 'block';
+      document.getElementById('smsTargetPhone').innerText = phone;
+      document.getElementById('smsCodeDisplay').innerText = generatedOTP;
+      document.getElementById('virtualSmsToast').style.display = 'block';
+    }
   }
 
-  function verifyCustomerOTP() {
-    const entered = document.getElementById('otpCodeInput').value.trim();
-    if (entered !== generatedOTP) return alert("Invalid OTP! Please enter the 4-digit code shown.");
-    const cust = {
-      name: document.getElementById('regName').value.trim(),
-      phone: document.getElementById('regPhone').value.trim(),
-      area: "", tower: "", flat: ""
-    };
-    saveCustomer(cust);
+  function verifyMobileOTP() {
+    const code = document.getElementById('otpCodeInput').value.trim();
+    const name = document.getElementById('regName').value.trim();
+    const phone = normalizePhone(document.getElementById('regPhone').value.trim());
+
+    if (useRealFirebase && firebaseConfirmationResult) {
+      firebaseConfirmationResult.confirm(code)
+        .then(() => {
+          saveCustomer({ name, phone, area: "", tower: "", flat: "" });
+        }).catch(() => alert("Invalid SMS OTP code!"));
+    } else {
+      if (code !== generatedOTP) return alert("Incorrect OTP code! Check your SMS notification.");
+      document.getElementById('virtualSmsToast').style.display = 'none';
+      saveCustomer({ name, phone, area: "", tower: "", flat: "" });
+    }
   }
 
   function openCustomerAccount() {
     const cust = getCustomer();
     const body = document.getElementById('accountModalBody');
     if (!cust) {
-      body.innerHTML = `<p style="font-size:13px; color:var(--muted);">Add an item to cart and verify your phone number via OTP to create your instant account and view your 31-day order history.</p>`;
+      body.innerHTML = `<p style="font-size:13px; color:var(--muted);">Add an item to cart and verify your mobile number via OTP to create your account and view your 31-day order history.</p>`;
     } else {
       const thirtyOneDaysAgo = Date.now() - (31 * 86400000);
-      const myOrders = getOrdersDB().filter(o => o.phone === cust.phone && o.timestamp >= thirtyOneDaysAgo);
+      const myOrders = getOrdersDB().filter(o => normalizePhone(o.phone) === normalizePhone(cust.phone) && o.timestamp >= thirtyOneDaysAgo);
       let ordersHtml = myOrders.length ? myOrders.map(o => `
         <div style="background:#0f172a; padding:10px; border-radius:8px; margin-bottom:8px; font-size:12px;">
           <div style="display:flex; justify-content:space-between; font-weight:bold;">
@@ -547,18 +679,18 @@
     const cust = getCustomer();
     const banner = document.getElementById('liveTrackerBanner');
     if (!cust) { banner.style.display = 'none'; return; }
-    const active = getOrdersDB().find(o => o.phone === cust.phone && (o.status === 'Pending' || o.status === 'Accepted'));
+    const active = getOrdersDB().find(o => normalizePhone(o.phone) === normalizePhone(cust.phone) && (o.status === 'Pending' || o.status === 'Accepted'));
     if (active) {
       banner.style.display = 'flex';
       document.getElementById('trackerStatusText').innerText = active.status === 'Pending'
-        ? `⏳ Order ${active.id} Placed! Waiting for Kitchen to Accept...`
-        : `👨‍🍳 Order ${active.id} ACCEPTED! Kitchen is preparing & printing bill...`;
+        ? `⏳ Order ${active.id} Sent! Waiting for Restaurant Confirmation...`
+        : `👨‍🍳 Order ${active.id} ACCEPTED! Kitchen is preparing your order...`;
     } else {
       banner.style.display = 'none';
     }
   }
 
-  // ================= MENU & CART =================
+  // ================= CUSTOMER MENU & CART =================
   function setCat(cat, btn) {
     currentCat = cat;
     document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
@@ -569,19 +701,24 @@
   function renderMenu() {
     const q = document.getElementById('searchInput').value.toLowerCase();
     const grid = document.getElementById('menuGrid');
+    const menu = getMenuDB();
     grid.innerHTML = "";
-    menuData.filter(i => (currentCat === "All" || i.cat === currentCat) && i.name.toLowerCase().includes(q)).forEach(item => {
+
+    menu.filter(i => (currentCat === "All" || i.cat === currentCat) && i.name.toLowerCase().includes(q)).forEach(item => {
+      const canOrder = item.inStock && shopOpen;
       grid.innerHTML += `
-        <div class="item-card">
+        <div class="item-card ${item.inStock ? '' : 'sold-out'}">
           <div class="item-img-wrap">
             <img src="${item.img}" alt="${item.name}">
-            <span class="tag-badge">${item.tag}</span>
+            <span class="tag-badge">${item.inStock ? item.tag : 'Out of Stock'}</span>
           </div>
           <div class="item-body">
             <div><h3>${item.name}</h3><p>${item.desc}</p></div>
             <div class="item-bottom">
               <span class="price">AED ${item.price}</span>
-              <button class="add-btn" onclick="addToCart(${item.id})">+ Add to Order</button>
+              <button class="add-btn" ${canOrder ? '' : 'disabled'} onclick="addToCart(${item.id})">
+                ${!shopOpen ? 'Store Closed' : (item.inStock ? '+ Add to Order' : 'Sold Out')}
+              </button>
             </div>
           </div>
         </div>
@@ -590,7 +727,7 @@
   }
 
   function addToCart(id) {
-    const item = menuData.find(i => i.id === id);
+    const item = getMenuDB().find(i => i.id === id);
     const ex = cart.find(c => c.id === id);
     if (ex) ex.qty++;
     else cart.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
@@ -633,7 +770,7 @@
 
   function submitDirectOrder() {
     const cust = getCustomer();
-    if (!cust) return alert("Please verify your phone via OTP first!");
+    if (!cust) return alert("Please verify your mobile number via OTP first!");
     let fullAddress = "Dine-In Table";
     if (orderType === 'Delivery') {
       const area = document.getElementById('addrArea').value.trim();
@@ -641,7 +778,6 @@
       const flat = document.getElementById('addrFlat').value.trim();
       if (!area || !tower || !flat) return alert("Please enter Cluster/Area, Tower Name, and Apartment Number!");
       fullAddress = `${area}, ${tower}, Apt ${flat}`;
-      // Save address to customer profile
       cust.area = area; cust.tower = tower; cust.flat = flat;
       saveCustomer(cust);
     }
@@ -668,10 +804,10 @@
     cart = [];
     updateCartBar();
     closeModal('checkoutModal');
-    alert(`🎉 Order ${newOrder.id} Sent Directly to Kitchen! Track status at the top of your screen.`);
+    alert(`🎉 Order ${newOrder.id} Sent to Restaurant!`);
   }
 
-  // ================= ADMIN / KITCHEN POS =================
+  // ================= MASTER ADMIN CONTROLS =================
   if (new URLSearchParams(window.location.search).get('admin') === '1') {
     document.getElementById('adminLoginModal').style.display = 'flex';
   }
@@ -710,6 +846,16 @@
     document.getElementById('adminPanel').style.display = 'none';
   }
 
+  function toggleShopStatus() {
+    shopOpen = !shopOpen;
+    const badge = document.getElementById('shopStatusBadge');
+    const btn = document.getElementById('shopToggleBtn');
+    badge.innerText = shopOpen ? "● OPEN" : "● CLOSED";
+    badge.classList.toggle('closed', !shopOpen);
+    btn.innerText = shopOpen ? "Pause Store" : "Open Store";
+    renderMenu();
+  }
+
   function saveNewAdminCreds() {
     const creds = getAdminCreds();
     if (document.getElementById('secCurrPass').value !== creds.password) return alert("Wrong current password!");
@@ -724,9 +870,10 @@
   function switchAdminTab(tab, btn) {
     document.querySelectorAll('.a-tab').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
-    ['liveOrders', 'crm31', 'analytics', 'security'].forEach(t => {
+    ['liveOrders', 'menuCtrl', 'crm31', 'analytics', 'security'].forEach(t => {
       document.getElementById('tab-' + t).style.display = t === tab ? 'block' : 'none';
     });
+    if (tab === 'menuCtrl') renderAdminMenu();
   }
 
   function refreshAdminUI() {
@@ -734,44 +881,46 @@
     const pendingCount = db.filter(o => o.status === 'Pending').length;
     document.getElementById('pendingBadge').innerText = pendingCount;
 
-    // 1. Live Incoming Orders
+    // 1. Live Incoming Orders (Shows BLOCKED CUSTOMER Warning Badge if phone is blocked)
     const container = document.getElementById('liveOrdersContainer');
-    container.innerHTML = db.map((o, idx) => `
-      <div class="live-order-card ${o.status.toLowerCase()}">
-        <div class="lo-top">
-          <div>
-            <strong>${o.id}</strong> • ${o.customer} (<span style="color:#60a5fa;">${o.phone}</span>)
-            <span class="lo-badge badge-${o.status.toLowerCase()}">${o.status}</span>
+    container.innerHTML = db.map((o, idx) => {
+      const blocked = isPhoneBlocked(o.phone);
+      return `
+        <div class="live-order-card ${o.status.toLowerCase()} ${blocked ? 'blocked-order' : ''}">
+          <div class="lo-top">
+            <div>
+              <strong>${o.id}</strong> • ${o.customer} (<span style="color:#60a5fa;">${o.phone}</span>)
+              <span class="lo-badge badge-${o.status.toLowerCase()}">${o.status}</span>
+              ${blocked ? `<span class="lo-badge badge-blocked">⚠️ CUSTOMER BLOCKED</span>` : ''}
+            </div>
+            <strong style="color:#34d399;">AED ${o.total} (${o.payment})</strong>
           </div>
-          <strong style="color:#34d399;">AED ${o.total} (${o.payment})</strong>
+          ${blocked ? `<div style="color:#fca5a5; font-size:12px; font-weight:700; margin-bottom:6px;">🚫 Warning: This phone number is on your Blocked List. Review carefully before accepting!</div>` : ''}
+          <div class="lo-details">
+            📍 <strong>Address:</strong> ${o.address} (${o.type}) | 🕒 ${o.date}<br>
+            🍽️ <strong>Items:</strong> ${o.items.map(i => `${i.qty}x ${i.name}`).join(', ')}
+            ${o.notes ? `<br>📝 <strong>Note:</strong> ${o.notes}` : ''}
+          </div>
+          <div class="lo-actions">
+            ${o.status === 'Pending' ? `<button class="btn-sm btn-primary" onclick="changeOrderStatus(${idx}, 'Accepted')">✅ Accept Order</button>` : ''}
+            ${o.status === 'Accepted' ? `<button class="btn-sm btn-blue" onclick="changeOrderStatus(${idx}, 'Delivered')">🛵 Mark Delivered</button>` : ''}
+            <button class="btn-sm btn-warn" onclick="openReceipt(${idx})">🖨️ Print Receipt</button>
+            ${o.status === 'Pending' ? `<button class="btn-sm btn-danger" onclick="changeOrderStatus(${idx}, 'Rejected')">❌ Reject</button>` : ''}
+            <button class="btn-sm btn-dark" onclick="toggleBlockPhone('${o.phone}')">${blocked ? '🔓 Unblock Customer' : '🚫 Block Customer'}</button>
+          </div>
         </div>
-        <div class="lo-details">
-          📍 <strong>Address:</strong> ${o.address} (${o.type}) | 🕒 ${o.date}<br>
-          🍽️ <strong>Items:</strong> ${o.items.map(i => `${i.qty}x ${i.name}`).join(', ')}
-          ${o.notes ? `<br>📝 <strong>Note:</strong> ${o.notes}` : ''}
-        </div>
-        <div class="lo-actions">
-          ${o.status === 'Pending' ? `<button class="btn-sm btn-primary" onclick="changeOrderStatus(${idx}, 'Accepted')">✅ Accept Order</button>` : ''}
-          ${o.status === 'Accepted' ? `<button class="btn-sm btn-blue" onclick="changeOrderStatus(${idx}, 'Delivered')">🛵 Mark Delivered</button>` : ''}
-          <button class="btn-sm btn-warn" onclick="openReceipt(${idx})">🖨️ Print Receipt</button>
-          ${o.status === 'Pending' ? `<button class="btn-sm btn-danger" onclick="changeOrderStatus(${idx}, 'Rejected')">❌ Reject</button>` : ''}
-        </div>
-      </div>
-    `).join('');
+      `;
+    }).join('');
 
-    // 2. 31-Day CRM & Analytics
+    // 2. Render CRM & Analytics
     renderCRM();
+    renderAdminMenu();
     const thirtyOneDaysAgo = Date.now() - (31 * 86400000);
     const valid31 = db.filter(o => o.timestamp >= thirtyOneDaysAgo && o.status !== 'Rejected');
-    const total31 = valid31.reduce((s, o) => s + o.total, 0);
-    const online31 = valid31.filter(o => o.payment === 'Online / Card').reduce((s, o) => s + o.total, 0);
-    const cash31 = valid31.filter(o => o.payment === 'Cash').reduce((s, o) => s + o.total, 0);
-    const uniquePhones = new Set(valid31.map(o => o.phone)).size;
-
-    document.getElementById('kpiTotal').innerText = `AED ${total31}`;
-    document.getElementById('kpiOnline').innerText = `AED ${online31}`;
-    document.getElementById('kpiCash').innerText = `AED ${cash31}`;
-    document.getElementById('kpiCustCount').innerText = uniquePhones;
+    document.getElementById('kpiTotal').innerText = `AED ${valid31.reduce((s, o) => s + o.total, 0)}`;
+    document.getElementById('kpiOnline').innerText = `AED ${valid31.filter(o => o.payment === 'Online / Card').reduce((s, o) => s + o.total, 0)}`;
+    document.getElementById('kpiCash').innerText = `AED ${valid31.filter(o => o.payment === 'Cash').reduce((s, o) => s + o.total, 0)}`;
+    document.getElementById('kpiBlockedCount').innerText = getBlockedList().length;
   }
 
   function changeOrderStatus(idx, newStatus) {
@@ -780,40 +929,162 @@
     saveOrdersDB(db);
   }
 
+  // ================= ADMIN FULL MENU EDITOR (ADD / DELETE / PRICE +/- / PHOTO / STOCK) =================
+  function renderAdminMenu() {
+    const menu = getMenuDB();
+    const container = document.getElementById('adminMenuContainer');
+    if (!container) return;
+    container.innerHTML = menu.map(item => `
+      <div class="admin-menu-row">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <img src="${item.img}" class="admin-thumb">
+          <div>
+            <strong>${item.name}</strong><br>
+            <small style="color:var(--muted);">${item.cat}</small>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div class="price-stepper">
+            <button onclick="adjustItemPrice(${item.id}, -2)">-</button>
+            <input type="number" value="${item.price}" onchange="setExactItemPrice(${item.id}, this.value)">
+            <button onclick="adjustItemPrice(${item.id}, 2)">+</button>
+          </div>
+          <button class="btn-sm btn-blue" onclick="triggerAdminPhoto(${item.id})">📷 Photo</button>
+          <button class="btn-sm ${item.inStock ? 'btn-primary' : 'btn-warn'}" onclick="toggleItemStock(${item.id})">
+            ${item.inStock ? 'In Stock' : 'Out of Stock'}
+          </button>
+          <button class="btn-sm btn-danger" onclick="deleteMenuItem(${item.id})">🗑️ Delete</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function adjustItemPrice(id, delta) {
+    const menu = getMenuDB();
+    const item = menu.find(i => i.id === id);
+    if (item && (item.price + delta) >= 1) {
+      item.price += delta;
+      saveMenuDB(menu);
+    }
+  }
+
+  function setExactItemPrice(id, val) {
+    const menu = getMenuDB();
+    const item = menu.find(i => i.id === id);
+    if (item && Number(val) >= 1) {
+      item.price = Number(val);
+      saveMenuDB(menu);
+    }
+  }
+
+  function toggleItemStock(id) {
+    const menu = getMenuDB();
+    const item = menu.find(i => i.id === id);
+    if (item) { item.inStock = !item.inStock; saveMenuDB(menu); }
+  }
+
+  function deleteMenuItem(id) {
+    if (!confirm("Delete this item from menu?")) return;
+    const menu = getMenuDB().filter(i => i.id !== id);
+    saveMenuDB(menu);
+  }
+
+  function triggerAdminPhoto(id) {
+    editingPhotoId = id;
+    document.getElementById('adminPhotoFile').click();
+  }
+
+  function adminHandlePhotoUpload(e) {
+    const file = e.target.files[0];
+    if (!file || !editingPhotoId) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const menu = getMenuDB();
+      const item = menu.find(i => i.id === editingPhotoId);
+      if (item) { item.img = ev.target.result; saveMenuDB(menu); }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function adminAddItem() {
+    const name = document.getElementById('newItemName').value.trim();
+    const cat = document.getElementById('newItemCat').value;
+    const price = Number(document.getElementById('newItemPrice').value);
+    const img = document.getElementById('newItemImg').value.trim() || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80";
+    if (!name || !price) return alert("Enter Dish Name and Price!");
+    const menu = getMenuDB();
+    menu.unshift({
+      id: Date.now(), name, cat, img, tag: "New",
+      desc: "Freshly prepared house specialty.", price, inStock: true
+    });
+    document.getElementById('newItemName').value = "";
+    document.getElementById('newItemPrice').value = "";
+    document.getElementById('newItemImg').value = "";
+    saveMenuDB(menu);
+  }
+
+  // ================= BLOCK / UNBLOCK CUSTOMER SYSTEM =================
+  function toggleBlockPhone(phone) {
+    const clean = normalizePhone(phone);
+    let list = getBlockedList();
+    if (list.includes(clean)) {
+      list = list.filter(p => p !== clean);
+    } else {
+      list.push(clean);
+    }
+    saveBlockedList(list);
+  }
+
+  function manualBlockNumber() {
+    const p = normalizePhone(document.getElementById('manualBlockPhone').value.trim());
+    if (p.length < 7) return alert("Enter valid phone number!");
+    const list = getBlockedList();
+    if (!list.includes(p)) list.push(p);
+    document.getElementById('manualBlockPhone').value = "";
+    saveBlockedList(list);
+    alert(`${p} added to Blocked Customers list!`);
+  }
+
   function renderCRM() {
     const q = (document.getElementById('crmSearch')?.value || '').toLowerCase();
     const thirtyOneDaysAgo = Date.now() - (31 * 86400000);
     const rows = getOrdersDB().filter(o => o.timestamp >= thirtyOneDaysAgo && (o.customer.toLowerCase().includes(q) || o.phone.includes(q)));
-    document.getElementById('crmTableBody').innerHTML = rows.map(o => `
-      <tr>
-        <td>${o.date}</td>
-        <td><strong>${o.customer}</strong><br><span style="color:#60a5fa;">${o.phone}</span></td>
-        <td>${o.address}</td>
-        <td>${o.items.map(i => `${i.qty}x ${i.name}`).join(', ')}</td>
-        <td><strong>AED ${o.total}</strong><br><small>${o.payment}</small></td>
-        <td><strong>${o.status}</strong></td>
-      </tr>
-    `).join('');
+    document.getElementById('crmTableBody').innerHTML = rows.map(o => {
+      const blocked = isPhoneBlocked(o.phone);
+      return `
+        <tr style="${blocked ? 'background:rgba(239,68,68,0.12);' : ''}">
+          <td>${o.date}</td>
+          <td><strong>${o.customer}</strong><br><span style="color:#60a5fa;">${o.phone}</span></td>
+          <td>${o.address}</td>
+          <td>${o.items.map(i => `${i.qty}x ${i.name}`).join(', ')}<br><strong>AED ${o.total}</strong> (${o.payment})</td>
+          <td>${blocked ? '<span class="lo-badge badge-blocked">BLOCKED</span>' : '<span style="color:#34d399; font-weight:bold;">Active</span>'}</td>
+          <td>
+            <button class="btn-sm ${blocked ? 'btn-primary' : 'btn-danger'}" onclick="toggleBlockPhone('${o.phone}')">
+              ${blocked ? 'Unblock' : 'Block'}
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join('');
   }
 
+  // ================= THERMAL RECEIPT =================
   function openReceipt(idx) {
     const o = getOrdersDB()[idx];
+    const blocked = isPhoneBlocked(o.phone);
     document.getElementById('receiptMeta').innerHTML = `
       <div class="r-row"><span>Order No:</span><strong>${o.id}</strong></div>
       <div class="r-row"><span>Date:</span><span>${o.date}</span></div>
-      <div class="r-row"><span>Customer:</span><span>${o.customer}</span></div>
+      <div class="r-row"><span>Customer:</span><span>${o.customer} ${blocked ? '[BLOCKED FLAG]' : ''}</span></div>
       <div class="r-row"><span>Phone:</span><span>${o.phone}</span></div>
       <div style="margin-top:4px;"><strong>Deliver To:</strong> ${o.address}</div>
       ${o.notes ? `<div><strong>Note:</strong> ${o.notes}</div>` : ''}
     `;
     document.getElementById('receiptItems').innerHTML = o.items.map(i => `
-      <div class="r-row">
-        <span>${i.qty} x ${i.name}</span>
-        <span>AED ${i.qty * i.price}</span>
-      </div>
+      <div class="r-row"><span>${i.qty} x ${i.name}</span><span>AED ${i.qty * i.price}</span></div>
     `).join('');
     document.getElementById('receiptTotals').innerHTML = `
-      <div class="r-row"><span>Payment Mode:</span><strong>${o.payment}</strong></div>
+      <div class="r-row"><span>Payment:</span><strong>${o.payment}</strong></div>
       <div class="r-row" style="font-size:15px;"><strong>GRAND TOTAL:</strong><strong>AED ${o.total}</strong></div>
     `;
     document.getElementById('receiptModal').style.display = 'flex';
