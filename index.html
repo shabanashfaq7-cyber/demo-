@@ -62,3 +62,370 @@
   .admin-row {
     display: flex; justify-content: space-between; align-items: center; gap: 8px;
     padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.1); font-size: 13px;
+  }
+  .admin-row input[type="number"] {
+    width: 70px; padding: 4px 6px; border-radius: 6px; border: 1px solid #6366f1;
+    background: #0f172a; color: #fff;
+  }
+  .stock-btn {
+    padding: 4px 10px; border-radius: 6px; border: none; font-size: 11px; font-weight: bold; cursor: pointer;
+  }
+  .in-stock { background: #10b981; color: #000; }
+  .out-stock { background: #ef4444; color: #fff; }
+
+  /* Menu Grid */
+  .menu-grid {
+    max-width: 720px; margin: 0 auto; padding: 0 16px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px;
+  }
+  .item-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px; display: flex; flex-direction: column; justify-content: space-between;
+    position: relative;
+  }
+  .item-card.sold-out { opacity: 0.55; }
+  .item-top { display: flex; justify-content: space-between; gap: 10px; }
+  .item-emoji {
+    font-size: 32px; background: #0f172a; width: 56px; height: 56px;
+    display: flex; align-items: center; justify-content: center; border-radius: 12px; flex-shrink: 0;
+  }
+  .item-details { flex: 1; }
+  .item-details h3 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .item-details p { font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .tag { display: inline-block; font-size: 10px; padding: 2px 6px; border-radius: 4px; background: #334155; color: #e2e8f0; margin-bottom: 4px; }
+
+  .item-bottom {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border);
+  }
+  .price { font-size: 16px; font-weight: 700; color: var(--primary); }
+  .variant-select {
+    background: #0f172a; color: #fff; border: 1px solid var(--border);
+    padding: 5px 8px; border-radius: 6px; font-size: 12px; margin-right: 6px;
+  }
+  .add-btn {
+    background: var(--primary); color: #000; border: none; padding: 7px 14px;
+    border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer;
+  }
+  .add-btn:disabled { background: #475569; color: #94a3b8; cursor: not-allowed; }
+
+  /* Floating Cart Bar */
+  .cart-bar {
+    position: fixed; bottom: 14px; left: 14px; right: 14px; max-width: 690px; margin: 0 auto;
+    background: var(--primary); color: #000; padding: 14px 18px; border-radius: 14px;
+    display: flex; justify-content: space-between; align-items: center;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.5); cursor: pointer; z-index: 50;
+  }
+  .cart-bar strong { font-size: 15px; }
+  .view-cart-btn { background: #0f172a; color: #fff; padding: 8px 14px; border-radius: 8px; font-weight: 700; font-size: 13px; }
+
+  /* Checkout Modal */
+  .modal {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+    z-index: 100; align-items: flex-end; justify-content: center;
+  }
+  .modal-content {
+    background: var(--card); width: 100%; max-width: 540px; border-radius: 20px 20px 0 0;
+    padding: 20px; max-height: 90vh; overflow-y: auto; border-top: 1px solid var(--border);
+  }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .close-btn { background: none; border: none; color: #fff; font-size: 22px; cursor: pointer; }
+  .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .qty-controls button {
+    background: #334155; color: #fff; border: none; width: 24px; height: 24px; border-radius: 6px; cursor: pointer; font-weight: bold;
+  }
+  .order-type { display: flex; gap: 8px; margin: 14px 0; }
+  .type-btn {
+    flex: 1; padding: 9px; border-radius: 8px; border: 1px solid var(--border);
+    background: #0f172a; color: #fff; font-weight: 600; cursor: pointer;
+  }
+  .type-btn.active { background: var(--primary); color: #000; border-color: var(--primary); }
+  .form-input {
+    width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: #0f172a; color: #fff; margin-bottom: 10px; font-size: 13px;
+  }
+  .promo-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  .promo-btn { background: #334155; color: #fff; border: none; padding: 0 14px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+  .summary-box { background: #0f172a; padding: 12px; border-radius: 10px; font-size: 13px; margin-bottom: 14px; }
+  .summary-line { display: flex; justify-content: space-between; margin-bottom: 5px; }
+  .whatsapp-submit {
+    width: 100%; background: #25D366; color: #000; border: none; padding: 14px;
+    border-radius: 10px; font-size: 15px; font-weight: 800; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top-bar">
+    <div class="brand">
+      <h1>🔥 JLT Artisan Grill & Cafe</h1>
+      <p>Cluster D, JLT Dubai • Open 8:00 AM – 2:00 AM</p>
+    </div>
+    <button class="admin-toggle" id="adminBtn" onclick="toggleAdmin()">⚙️ Admin Demo</button>
+  </div>
+  <div class="info-strip">
+    <span class="badge">● Open Now</span>
+    <span>⚡ 20–30 Mins Delivery</span>
+    <span>🛵 Free Delivery above AED 50</span>
+  </div>
+</header>
+
+<div class="controls">
+  <input type="text" class="search-box" id="searchInput" placeholder="🔍 Search burgers, grills, specialty coffee, desserts..." oninput="renderMenu()">
+  <div class="cats" id="catContainer">
+    <button class="cat-btn active" onclick="setCat('All', this)">All Menu</button>
+    <button class="cat-btn" onclick="setCat('Burgers', this)">🍔 Gourmet Burgers</button>
+    <button class="cat-btn" onclick="setCat('Grills', this)">🍗 Charcoal Grills</button>
+    <button class="cat-btn" onclick="setCat('Coffee', this)">☕ Specialty Coffee</button>
+    <button class="cat-btn" onclick="setCat('Desserts', this)">🍰 Desserts</button>
+  </div>
+</div>
+
+<!-- Live Admin Panel Preview -->
+<div id="adminPanel">
+  <h3>🔐 Live Firebase Admin Preview (Edit Prices or Stock & See Instant Update)</h3>
+  <div id="adminList"></div>
+</div>
+
+<div class="menu-grid" id="menuGrid"></div>
+
+<!-- Bottom Cart Bar -->
+<div class="cart-bar" id="cartBar" onclick="openModal()" style="display:none;">
+  <div>
+    <strong id="barCount">0 Items</strong> • <span id="barTotal">AED 0</span>
+  </div>
+  <div class="view-cart-btn">Review & Order ➤</div>
+</div>
+
+<!-- Checkout Modal -->
+<div class="modal" id="checkoutModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>🛒 Your Order Summary</h3>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+
+    <div id="cartItemsList"></div>
+
+    <div class="order-type">
+      <button class="type-btn active" id="btnDelivery" onclick="setOrderType('Delivery')">🛵 Delivery</button>
+      <button class="type-btn" id="btnDineIn" onclick="setOrderType('Dine-In')">🍽️ Dine-In (Table)</button>
+      <button class="type-btn" id="btnPickup" onclick="setOrderType('Pickup')">🛍️ Pickup</button>
+    </div>
+
+    <input type="text" class="form-input" id="custName" placeholder="Your Name (e.g. Ahmed)">
+    <input type="text" class="form-input" id="custLocation" placeholder="Delivery Address / Tower Name (e.g. Lake Terrace, JLT)">
+    <input type="text" class="form-input" id="custNotes" placeholder="Cooking instructions (e.g. Extra spicy, no onions)">
+
+    <div class="promo-row">
+      <input type="text" class="form-input" id="promoInput" style="margin:0;" placeholder="Promo Code (Try: WELCOME10)">
+      <button class="promo-btn" onclick="applyPromo()">Apply</button>
+    </div>
+
+    <div class="summary-box">
+      <div class="summary-line"><span>Subtotal:</span><span id="subTotal">AED 0</span></div>
+      <div class="summary-line"><span>Discount:</span><span id="discountAmt" style="color:#34d399;">- AED 0</span></div>
+      <div class="summary-line" style="font-weight:bold; font-size:15px; border-top:1px solid #334155; padding-top:6px;">
+        <span>Total Payable:</span><span id="finalTotal">AED 0</span>
+      </div>
+    </div>
+
+    <button class="whatsapp-submit" onclick="sendWhatsApp()">📲 Send Order Directly on WhatsApp</button>
+  </div>
+</div>
+
+<script>
+  let menuData = [
+    { id: 1, name: "Truffle Wagyu Smash Burger", cat: "Burgers", emoji: "🍔", tag: "Bestseller", desc: "Double Wagyu patty, aged cheddar, caramelized onions & black truffle mayo.", basePrice: 44, variants: [{label: "Single", add: 0}, {label: "Double (+AED 12)", add: 12}], inStock: true },
+    { id: 2, name: "Crispy Nashville Hot Chicken", cat: "Burgers", emoji: "🌶️", tag: "Spicy", desc: "Buttermilk fried chicken breast, coleslaw, pickles & spicy honey glaze.", basePrice: 36, variants: [{label: "Medium", add: 0}, {label: "Extra Hot", add: 0}], inStock: true },
+    { id: 3, name: "Charcoal Mixed Grill Platter", cat: "Grills", emoji: "🍢", tag: "Chef Special", desc: "Shish tawook, lamb kofta, beef tikka, garlic toum, hummus & warm pita.", basePrice: 68, variants: [{label: "1 Person", add: 0}, {label: "2 Persons (+AED 45)", add: 45}], inStock: true },
+    { id: 4, name: "Peri-Peri Half Grilled Chicken", cat: "Grills", emoji: "🍗", tag: "Healthy", desc: "Flame-grilled half chicken marinated 24h in herbs, served with spiced rice.", basePrice: 42, variants: [{label: "Lemon Herb", add: 0}, {label: "Hot Peri", add: 0}], inStock: true },
+    { id: 5, name: "Iced Spanish Pistachio Latte", cat: "Coffee", emoji: "🧋", tag: "Trending", desc: "Double shot specialty Arabica espresso with roasted pistachio cream.", basePrice: 24, variants: [{label: "Regular", add: 0}, {label: "Large (+AED 5)", add: 5}], inStock: true },
+    { id: 6, name: "Saffron Karak Chai Pot", cat: "Coffee", emoji: "🫖", tag: "Signature", desc: "Slow-brewed Assam tea infused with Iranian saffron and crushed cardamom.", basePrice: 18, variants: [{label: "Cup", add: 0}, {label: "Pot for 2 (+AED 10)", add: 10}], inStock: true },
+    { id: 7, name: "San Sebastian Burnt Cheesecake", cat: "Desserts", emoji: "🍰", tag: "Must Try", desc: "Creamy Basque cheesecake served with warm Belgian milk chocolate drizzle.", basePrice: 32, variants: [{label: "Milk Choc", add: 0}, {label: "Pistachio (+AED 4)", add: 4}], inStock: true }
+  ];
+
+  let currentCat = "All";
+  let cart = [];
+  let orderType = "Delivery";
+  let discountPercent = 0;
+
+  function setCat(cat, btn) {
+    currentCat = cat;
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderMenu();
+  }
+
+  function renderMenu() {
+    const query = document.getElementById('searchInput').value.toLowerCase();
+    const grid = document.getElementById('menuGrid');
+    grid.innerHTML = "";
+
+    menuData.filter(item => {
+      const matchCat = currentCat === "All" || item.cat === currentCat;
+      const matchSearch = item.name.toLowerCase().includes(query) || item.desc.toLowerCase().includes(query);
+      return matchCat && matchSearch;
+    }).forEach(item => {
+      const optionsHtml = item.variants.map((v, idx) => `<option value="${idx}">${v.label}</option>`).join('');
+      grid.innerHTML += `
+        <div class="item-card ${item.inStock ? '' : 'sold-out'}">
+          <div class="item-top">
+            <div class="item-emoji">${item.emoji}</div>
+            <div class="item-details">
+              <span class="tag">${item.inStock ? item.tag : '❌ Out of Stock'}</span>
+              <h3>${item.name}</h3>
+              <p>${item.desc}</p>
+            </div>
+          </div>
+          <div class="item-bottom">
+            <span class="price">AED ${item.basePrice}</span>
+            <div>
+              <select class="variant-select" id="var-${item.id}">${optionsHtml}</select>
+              <button class="add-btn" ${item.inStock ? '' : 'disabled'} onclick="addToCart(${item.id})">
+                ${item.inStock ? '+ Add' : 'Sold Out'}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+    renderAdmin();
+  }
+
+  function renderAdmin() {
+    const list = document.getElementById('adminList');
+    list.innerHTML = "";
+    menuData.forEach(item => {
+      list.innerHTML += `
+        <div class="admin-row">
+          <span>${item.emoji} ${item.name}</span>
+          <div>
+            AED <input type="number" value="${item.basePrice}" onchange="updatePrice(${item.id}, this.value)">
+            <button class="stock-btn ${item.inStock ? 'in-stock' : 'out-stock'}" onclick="toggleStock(${item.id})">
+              ${item.inStock ? 'In Stock' : 'Out of Stock'}
+            </button>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  function toggleAdmin() {
+    const panel = document.getElementById('adminPanel');
+    const btn = document.getElementById('adminBtn');
+    const isOpen = panel.style.display === 'block';
+    panel.style.display = isOpen ? 'none' : 'block';
+    btn.classList.toggle('active', !isOpen);
+  }
+
+  function updatePrice(id, newPrice) {
+    const item = menuData.find(i => i.id === id);
+    if (item && newPrice > 0) { item.basePrice = Number(newPrice); renderMenu(); }
+  }
+
+  function toggleStock(id) {
+    const item = menuData.find(i => i.id === id);
+    if (item) { item.inStock = !item.inStock; renderMenu(); }
+  }
+
+  function addToCart(id) {
+    const item = menuData.find(i => i.id === id);
+    const varIdx = document.getElementById(`var-${id}`).value;
+    const variant = item.variants[varIdx];
+    const finalPrice = item.basePrice + variant.add;
+    const key = `${id}-${variant.label}`;
+
+    const existing = cart.find(c => c.key === key);
+    if (existing) { existing.qty++; }
+    else { cart.push({ key, name: item.name, variant: variant.label, price: finalPrice, qty: 1 }); }
+    updateCartUI();
+  }
+
+  function changeQty(idx, delta) {
+    cart[idx].qty += delta;
+    if (cart[idx].qty <= 0) cart.splice(idx, 1);
+    updateCartUI();
+    if (cart.length === 0) closeModal();
+  }
+
+  function updateCartUI() {
+    const count = cart.reduce((sum, c) => sum + c.qty, 0);
+    const sub = cart.reduce((sum, c) => sum + (c.price * c.qty), 0);
+    const bar = document.getElementById('cartBar');
+    bar.style.display = count > 0 ? 'flex' : 'none';
+    document.getElementById('barCount').innerText = `${count} Item${count > 1 ? 's' : ''}`;
+    document.getElementById('barTotal').innerText = `AED ${sub}`;
+
+    const list = document.getElementById('cartItemsList');
+    list.innerHTML = "";
+    cart.forEach((c, i) => {
+      list.innerHTML += `
+        <div class="cart-item">
+          <div><strong>${c.name}</strong> <small style="color:#94a3b8;">(${c.variant})</small><br><span style="color:#10b981;">AED ${c.price * c.qty}</span></div>
+          <div class="qty-controls">
+            <button onclick="changeQty(${i}, -1)">-</button>
+            <span style="margin:0 8px;">${c.qty}</span>
+            <button onclick="changeQty(${i}, 1)">+</button>
+          </div>
+        </div>
+      `;
+    });
+
+    const discount = Math.round(sub * (discountPercent / 100));
+    document.getElementById('subTotal').innerText = `AED ${sub}`;
+    document.getElementById('discountAmt').innerText = `- AED ${discount}`;
+    document.getElementById('finalTotal').innerText = `AED ${sub - discount}`;
+  }
+
+  function setOrderType(type) {
+    orderType = type;
+    ['Delivery', 'Dine-In', 'Pickup'].forEach(t => {
+      document.getElementById(`btn${t.replace('-','')}`).classList.toggle('active', t === type);
+    });
+    const locInput = document.getElementById('custLocation');
+    if (type === 'Dine-In') locInput.placeholder = "Enter Table Number (e.g. Table 07)";
+    else if (type === 'Pickup') locInput.placeholder = "Pickup Time (e.g. In 20 mins)";
+    else locInput.placeholder = "Delivery Address / Tower Name (e.g. Lake Terrace, JLT)";
+  }
+
+  function applyPromo() {
+    const code = document.getElementById('promoInput').value.trim().toUpperCase();
+    if (code === "WELCOME10") {
+      discountPercent = 10;
+      alert("Promo Code Applied: 10% OFF!");
+      updateCartUI();
+    } else {
+      alert("Invalid code. Try: WELCOME10");
+    }
+  }
+
+  function openModal() { document.getElementById('checkoutModal').style.display = 'flex'; }
+  function closeModal() { document.getElementById('checkoutModal').style.display = 'none'; }
+
+  function sendWhatsApp() {
+    const name = document.getElementById('custName').value || "Guest";
+    const loc = document.getElementById('custLocation').value || "Not specified";
+    const notes = document.getElementById('custNotes').value || "None";
+    const total = document.getElementById('finalTotal').innerText;
+
+    let itemsText = cart.map(c => `• ${c.qty}x ${c.name} (${c.variant}) - AED ${c.price * c.qty}`).join('%0A');
+    let msg = `*NEW ORDER - JLT ARTISAN CAFE*%0A` +
+              `--------------------------%0A` +
+              `*Order Type:* ${orderType}%0A` +
+              `*Customer:* ${name}%0A` +
+              `*Location/Table:* ${loc}%0A` +
+              `--------------------------%0A` +
+              `${itemsText}%0A` +
+              `--------------------------%0A` +
+              `*Notes:* ${notes}%0A` +
+              `*${total}*`;
+
+    window.open(`https://wa.me/971500000000?text=${msg}`, '_blank');
+  }
+
+  renderMenu();
+</script>
+</body>
+</html>
